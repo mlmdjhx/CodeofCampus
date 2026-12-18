@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学生成绩管理系统</title>
+<style>
+:root{
+  --bg:#f4f6fb; --panel:#ffffff; --ink:#1f2937; --muted:#6b7280; --line:#e5e9f2;
+  --brand:#4f46e5; --brand2:#6366f1; --brand-soft:#eef2ff;
+  --good:#16a34a; --good-soft:#dcfce7; --bad:#dc2626; --bad-soft:#fee2e2;
+  --warn:#d97706; --warn-soft:#fef3c7; --shadow:0 6px 20px rgba(31,41,55,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+.app{display:flex;min-height:100vh}
+.sidebar{width:232px;background:#111827;color:#d1d5db;flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.logo{padding:22px 20px;border-bottom:1px solid #1f2937}
+.logo b{display:block;color:#fff;font-size:16px;letter-spacing:.5px}
+.logo span{font-size:11px;color:#9ca3af}
+.nav{padding:12px 10px;flex:1;overflow:auto}
+.nav a{display:flex;align-items:center;gap:10px;padding:11px 12px;margin:3px 0;border-radius:8px;color:#cbd5e1;text-decoration:none;cursor:pointer;font-size:14px}
+.nav a:hover{background:#1f2937;color:#fff}
+.nav a.active{background:var(--brand);color:#fff}
+.nav a i{font-style:normal;width:18px;text-align:center;opacity:.9}
+.side-foot{padding:14px 18px;border-top:1px solid #1f2937;font-size:11px;color:#6b7280;line-height:1.7}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{background:var(--panel);border-bottom:1px solid var(--line);padding:14px 26px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.topbar h1{font-size:18px;margin:0;font-weight:650}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.content{padding:24px 26px 60px;max-width:1500px;width:100%}
+.view{display:none}
+.view.active{display:block}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13px;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:var(--brand);color:var(--brand)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:#4338ca;color:#fff}
+.btn.ghost{background:transparent}
+.btn.sm{padding:5px 10px;font-size:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:20px;margin-bottom:18px}
+.card h2{font-size:15px;margin:0 0 4px;font-weight:650}
+.card .sub{color:var(--muted);font-size:12px;margin:0 0 16px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:1050px){.g4{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
+.kpi .label{color:var(--muted);font-size:12px}
+.kpi .value{font-size:27px;font-weight:700;margin:6px 0 2px}
+.kpi .hint{font-size:11px;color:var(--muted)}
+.kpi.b1 .value{color:var(--brand)} .kpi.b2 .value{color:var(--good)} .kpi.b3 .value{color:var(--warn)} .kpi.b4 .value{color:#0ea5e9}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:12px;background:#fafbff;position:sticky;top:0}
+tbody tr:hover{background:#fafbff}
+.table-wrap{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:8px}
+.rank-badge{display:inline-flex;width:24px;height:24px;align-items:center;justify-content:center;border-radius:6px;background:#f1f5f9;font-weight:700;font-size:12px}
+.rank-badge.top1{background:#fef3c7;color:#b45309} .rank-badge.top2{background:#e2e8f0;color:#475569} .rank-badge.top3{background:#ffedd5;color:#c2410c}
+.up{color:var(--good);font-weight:600} .down{color:var(--bad);font-weight:600} .flat{color:var(--muted)}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;margin:2px 4px 2px 0}
+.tag.good{background:var(--good-soft);color:#15803d} .tag.bad{background:var(--bad-soft);color:#b91c1c} .tag.warn{background:var(--warn-soft);color:#b45309} .tag.info{background:var(--brand-soft);color:#4338ca}
+label{font-size:12px;color:var(--muted);display:block;margin:10px 0 5px}
+select,input,textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:13px;font-family:inherit;background:#fff;color:var(--ink)}
+textarea{resize:vertical;line-height:1.6}
+select:focus,input:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.formrow{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.formrow>div{flex:1;min-width:150px}
+.formrow>div.fixed{flex:0 0 auto}
+.drop{border:2px dashed #c7d2fe;border-radius:12px;padding:34px;text-align:center;background:#fafbff;cursor:pointer;transition:.15s}
+.drop:hover{background:var(--brand-soft);border-color:var(--brand)}
+.drop b{display:block;font-size:15px;margin-bottom:6px}
+.chart-box{width:100%;overflow:hidden}
+svg{display:block;width:100%;height:auto}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:5px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:18px;flex-wrap:wrap}
+.tab{padding:9px 15px;cursor:pointer;border-bottom:2px solid transparent;color:var(--muted);font-size:13px}
+.tab.active{color:var(--brand);border-color:var(--brand);font-weight:600}
+.tabpane{display:none}.tabpane.active{display:block}
+.report{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;line-height:1.9;white-space:pre-wrap;font-size:14px;min-height:320px}
+.empty{text-align:center;color:var(--muted);padding:50px 10px}
+.empty b{display:block;font-size:16px;color:var(--ink);margin-bottom:8px}
+.toast{position:fixed;right:22px;bottom:22px;background:#111827;color:#fff;padding:12px 18px;border-radius:9px;box-shadow:0 10px 30px rgba(0,0,0,.2);z-index:99;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;max-width:420px}
+.toast.show{opacity:1;transform:none}
+.modal{position:fixed;inset:0;background:rgba(17,24,39,.5);display:flex;align-items:center;justify-content:center;z-index:80;padding:20px}
+.modal.hidden{display:none}
+.modal-box{background:#fff;border-radius:14px;padding:24px;width:100%;max-width:620px;max-height:86vh;overflow:auto}
+.modal-box h3{margin:0 0 14px;font-size:17px}
+.hint{font-size:11px;color:var(--muted);line-height:1.6}
+.answer{background:var(--brand-soft);border:1px solid #c7d2fe;border-radius:9px;padding:14px;margin-top:12px;line-height:1.8;font-size:13px;display:none}
+.answer.show{display:block}
+.badge-count{background:var(--brand);color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;margin-left:6px}
+.sc-in{width:62px;padding:4px 6px;font-size:12px;text-align:center}
+.sc-cell{display:flex;flex-direction:column;gap:3px;align-items:center}
+.sc-total{font-weight:700;font-size:12px}
+.cls-tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;background:var(--brand-soft);color:#4338ca}
+.gpa-v{font-weight:700;color:#7c3aed}
+.stu-link{color:var(--brand);cursor:pointer;font-weight:600}
+.stu-link:hover{text-decoration:underline}
+.weight-row{display:flex;align-items:center;gap:10px;padding:7px 0}
+.weight-row .wname{font-weight:600;min-width:150px}
+.del{color:var(--bad)!important}
+details.group{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden;background:#fff}
+details.group summary{cursor:pointer;padding:12px 16px;font-weight:600;background:#fafbff;list-style:none;user-select:none}
+details.group summary:hover{background:var(--brand-soft)}
+details.group summary::after{content:'▾';float:right;color:var(--muted)}
+details.group:not([open]) summary::after{content:'▸'}
+details.group .gbody{padding:4px 16px 12px}
+.range{flex:1;min-width:120px;height:6px}
+.gpa-table{font-size:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:8px}
+.gpa-table td,.gpa-table th{padding:5px 9px;border-bottom:1px solid var(--line)}
+.subj-chip{display:inline-flex;align-items:center;gap:6px;background:#f1f5f9;border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:12px;margin:3px 6px 3px 0}
+details.adv{border:1px dashed var(--line);border-radius:10px;padding:0 14px;margin-top:16px}
+details.adv summary{cursor:pointer;padding:10px 0;color:var(--muted);font-size:13px;list-style:none}
+.item-row{display:flex;align-items:center;gap:8px;padding:4px 0}
+@media print{.sidebar,.topbar,.no-print{display:none!important}.content{padding:0}.card{border:none;box-shadow:none}.report{border:none;padding:0}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo"><b>学生成绩管理系统</b><span>教师工作台</span></div>
+    <nav class="nav">
+      <a data-view="dashboard" class="active"><i>▦</i> 数据概览</a>
+      <a data-view="scores"><i>✎</i> 成绩录入</a>
+      <a data-view="students"><i>☰</i> 学生管理</a>
+      <a data-view="subjects"><i>◈</i> 科目管理</a>
+      <a data-view="ranking"><i>♛</i> 排名中心</a>
+      <a data-view="student"><i>◉</i> 学生查询</a>
+      <a data-view="analysis"><i>∿</i> 智能分析</a>
+      <a data-view="report"><i>▤</i> 报告生成</a>
+      <a data-view="data"><i>⛃</i> 数据管理</a>
+      <a data-view="settings"><i>⚙</i> 我的身份与设置</a>
+    </nav>
+    <div class="side-foot">本地智能引擎已启用<br>大模型接口：<span id="llmStatus">未配置</span></div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <h1 id="pageTitle">数据概览</h1>
+      <div class="top-actions">
+        <button class="btn" onclick="loadDemo()">加载示例数据</button>
+        <button class="btn primary" onclick="navTo('scores')">+ 录入成绩</button>
+      </div>
+    </header>
+    <main class="content">
+
+      <!-- 数据概览 -->
+      <section class="view active" id="view-dashboard">
+        <div class="grid g4" id="kpis"></div>
+        <div class="grid g2" style="margin-top:18px">
+          <div class="card">
+            <h2>历次成绩趋势</h2>
+            <p class="sub">每次考试的平均分与及格率变化</p>
+            <div class="chart-box" id="chartClassTrend"></div>
+            <div class="legend"><span><i class="dot" style="background:#4f46e5"></i>平均分</span><span><i class="dot" style="background:#16a34a"></i>及格率(%)</span></div>
+          </div>
+          <div class="card">
+            <h2>最新考试分数段分布</h2>
+            <p class="sub" id="distSub">—</p>
+            <div class="chart-box" id="chartDist"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>最新考试总览</h2>
+          <p class="sub">按总分排序，含各科总分与较上次名次变化</p>
+          <div id="dashTable"></div>
+        </div>
+      </section>
+
+      <!-- 成绩录入 -->
+      <section class="view" id="view-scores">
+        <div class="card">
+          <h2>按科目录入成绩（老师录入自己那一科）</h2>
+          <p class="sub">选好考试和科目后批量录入。若该科在「科目管理」里配了平时项目 / 期中期末等项目，会按占比自动汇总成平时分、考试分；也可手动直接填最终分。</p>
+          <div class="formrow">
+            <div><label>考试名称</label><input id="entryExam" list="examListDL" placeholder="如 期末考试"><datalist id="examListDL"></datalist></div>
+            <div><label>科目</label><select id="entrySubj" onchange="renderEntryForm()"></select></div>
+            <div><label>班级（可选）</label><select id="entryCls" onchange="renderEntryForm()"><option value="">全部班级</option></select></div>
+            <div class="fixed" style="min-width:220px">
+              <label>本课平时分占比（拖动调节）</label>
+              <div style="display:flex;gap:8px;align-items:center"><input type="range" class="range" min="0" max="100" step="5" id="entryUsual" oninput="document.getElementById('entryUsualV').textContent=this.value+'%'" style="width:140px"><b id="entryUsualV" style="min-width:38px">30%</b></div>
+            </div>
+          </div>
+          <div id="entryForm" style="margin-top:16px"></div>
+        </div>
+        <div class="card">
+          <h2>上传学生成绩</h2>
+          <p class="sub">支持 CSV / Excel(.xlsx) 文件，也可拍照上传成绩单图片自动识别（识别结果需人工核对）。必填列：<b>学号、姓名、考试名称</b>（可选<b>班级</b>）；科目列输入考试分，「科目名平时」列输入平时分。</p>
+          <div class="drop" id="dropzone" onclick="document.getElementById('fileInput').click()">
+            <b>点击选择文件，或将文件拖到这里</b>
+            <span class="hint">CSV / XLSX / XLS · 同名学号+考试会覆盖旧记录</span>
+          </div>
+          <input type="file" id="fileInput" accept=".csv,.xlsx,.xls,.txt" style="display:none">
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+            <button class="btn" onclick="document.getElementById('imgInput').click()">📷 拍照 / 上传图片识别</button>
+          </div>
+          <input type="file" id="imgInput" accept="image/*" capture="environment" style="display:none">
+          <div style="margin-top:14px">
+            <label>或直接粘贴数据（第一行是表头，可从 Excel 复制，列顺序打乱也会自动识别）</label>
+            <div style="background:#fafbff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.9;margin-bottom:8px">
+              <b>格式示例（第一行是表头）：</b><br>
+              <span style="color:var(--muted)">学号, 姓名, 班级, 考试名称,</span> 科目1, 科目2, …, <span style="color:var(--muted)">科目1平时, 科目2平时, …</span><br>
+              例如：<span style="color:var(--brand)">学号,姓名,班级,考试名称,C语言程序设计,高等数学,C语言程序设计平时,高等数学平时</span><br>
+              <span style="color:var(--muted)">「科目名」列 = 考试分；「科目名平时」列 = 平时分；没有的可留空。</span>
+            </div>
+            <textarea id="pasteArea" rows="6" placeholder="在此粘贴表格数据…"></textarea>
+            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn primary" onclick="importPasted()">解析并导入</button>
+              <button class="btn" onclick="downloadTemplate()">下载 CSV 模板</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>成绩明细（可在线改分）</h2>
+          <p class="sub">选择考试与科目后，直接在表格里修改最终分，改完自动保存。点击学生名可跳转到「学生查询」。</p>
+          <div class="formrow">
+            <div style="max-width:300px"><label>考试场次</label><select id="gridExam" onchange="renderScoreGrid()"></select></div>
+            <div style="max-width:220px"><label>科目筛选</label><select id="gridSubj" onchange="renderScoreGrid()"><option value="">全部科目</option></select></div>
+            <div style="max-width:220px"><label>班级筛选</label><select id="gridCls" onchange="renderScoreGrid()"><option value="">全部班级</option></select></div>
+            <div class="fixed"><button class="btn" onclick="addBlankRecord()">+ 为某学生新增本场记录</button></div>
+          </div>
+          <div style="margin-top:16px" id="scoreGrid"></div>
+        </div>
+      </section>
+
+      <!-- 学生管理 -->
+      <section class="view" id="view-students">
+        <div class="card">
+          <h2>学生基本信息</h2>
+          <p class="sub">维护学号、姓名、班级。学号唯一，创建后不可改（如需改请删除后重建）。班级可点击折叠 / 展开。</p>
+          <div class="formrow">
+            <div><label>学号</label><input id="addStuId" placeholder="如 2024261001"></div>
+            <div><label>姓名</label><input id="addStuName" placeholder="学生姓名"></div>
+            <div><label>班级</label><input id="addStuCls" placeholder="如 物联261"></div>
+            <div class="fixed"><button class="btn primary" onclick="addStudent()">添加学生</button></div>
+          </div>
+          <div style="margin-top:18px" id="stuList"></div>
+        </div>
+      </section>
+
+      <!-- 科目管理 -->
+      <section class="view" id="view-subjects">
+        <div class="card">
+          <h2>科目与计分方案</h2>
+          <p class="sub">为每门课设置「平时分占比」，并可配置平时分、考试分各自由哪些项目构成（例如考试分 = 期中 40% + 期末 60%）。</p>
+          <div class="formrow">
+            <div style="max-width:240px"><label>新增科目</label><input id="addSubj" placeholder="如 数据结构"></div>
+            <div class="fixed"><button class="btn" onclick="addSubject()">添加科目</button></div>
+          </div>
+          <div style="margin-top:14px" id="subjList"></div>
+        </div>
+      </section>
+
+      <!-- 排名中心 -->
+      <section class="view" id="view-ranking">
+        <div class="card">
+          <h2>成绩排名</h2>
+          <p class="sub">选择考试、班级与排序依据，实时查看名次与进退步；点击学生名查看详情。</p>
+          <div class="formrow">
+            <div><label>考试场次</label><select id="rankExam" onchange="renderRanking()"></select></div>
+            <div><label>班级</label><select id="rankCls" onchange="renderRanking()"><option value="">全部班级</option></select></div>
+            <div><label>排序依据</label><select id="rankBy" onchange="renderRanking()"><option value="total">总分</option><option value="avg">平均分</option><option value="gpa">绩点</option></select></div>
+            <div><label>搜索学生</label><input id="rankSearch" placeholder="输入姓名或学号" oninput="renderRanking()"></div>
+          </div>
+          <div style="margin-top:16px" id="rankTable"></div>
+        </div>
+      </section>
+
+      <!-- 学生查询 -->
+      <section class="view" id="view-student">
+        <div class="card">
+          <h2>学生个人查询</h2>
+          <p class="sub">按学号 / 姓名查询某学生的基本信息、各科成绩、成绩走向与总体情况。</p>
+          <div class="formrow">
+            <div style="max-width:340px"><label>选择 / 搜索学生</label><select id="stuSelect" onchange="renderStudent()"></select></div>
+            <div style="max-width:240px"><label>快速搜索</label><input id="stuSearch" placeholder="输入姓名或学号筛选" oninput="filterStuSelect()"></div>
+          </div>
+        </div>
+        <div id="stuDetail"></div>
+      </section>
+
+      <!-- 智能分析 -->
+      <section class="view" id="view-analysis">
+        <div class="tabs">
+          <div class="tab active" data-tab="trend" onclick="switchTab(this,'trend')">整体走势</div>
+          <div class="tab" data-tab="alert" onclick="switchTab(this,'alert')">学情预警</div>
+          <div class="tab" data-tab="agent" onclick="switchTab(this,'agent')">智能问答 Agent</div>
+        </div>
+        <div class="tabpane active" id="tab-trend">
+          <div class="card">
+            <h2>整体走势</h2>
+            <p class="sub">追踪每一次考试的平均分、及格率、优秀率与最高总分</p>
+            <div class="table-wrap"><table id="trendTable"></table></div>
+            <div class="grid g2" style="margin-top:16px">
+              <div id="chartTrendAvg"></div>
+              <div id="chartTrendRate"></div>
+            </div>
+          </div>
+          <div class="card">
+            <h2>智能解读</h2><p class="sub">由本地分析引擎基于真实数据生成</p>
+            <div class="report" id="trendInsight">—</div>
+          </div>
+        </div>
+        <div class="tabpane" id="tab-alert">
+          <div class="card">
+            <h2>需要关注的学生</h2>
+            <p class="sub">自动识别持续退步、成绩波动大、出现不及格科目的学生</p>
+            <div class="table-wrap"><table id="alertTable"></table></div>
+          </div>
+        </div>
+        <div class="tabpane" id="tab-agent">
+          <div class="card">
+            <h2>智能问答 Agent</h2>
+            <p class="sub">本地引擎会解析你的问题、调用真实数据后回答。</p>
+            <div style="display:flex;gap:8px;margin-top:12px"><input id="agentQ" placeholder="输入你想问的问题" onkeydown="if(event.key==='Enter')askAgent()" style="flex:1"><button class="btn primary" onclick="askAgent()">提问</button></div>
+            <div class="answer" id="agentAnswer"></div>
+            <div style="margin-top:14px" class="hint">可快速尝试：<span class="tag info" onclick="quickAsk('班级最近一次考试情况怎么样')">班级情况</span><span class="tag info" onclick="quickAsk('谁退步最明显')">退步名单</span><span class="tag info" onclick="quickAsk('哪门科目最难')">科目分析</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 报告生成 -->
+      <section class="view" id="view-report">
+        <div class="tabs">
+          <div class="tab active" data-tab="student" onclick="switchTab(this,'student')">学生个人报告</div>
+          <div class="tab" data-tab="class" onclick="switchTab(this,'class')">班级分析报告</div>
+        </div>
+        <div class="tabpane active" id="tab-student">
+          <div class="card no-print">
+            <div class="formrow">
+              <div style="max-width:340px"><label>选择学生</label><select id="reportStudent" onchange="genStudentReport()"></select></div>
+              <div><button class="btn primary" onclick="genStudentReport()">生成报告</button></div>
+              <div><button class="btn" onclick="polishReport()">AI 润色</button></div>
+              <div><button class="btn" onclick="copyReport()">复制</button></div>
+              <div><button class="btn" onclick="downloadReport()">下载 .txt</button></div>
+              <div><button class="btn" onclick="window.print()">打印 / PDF</button></div>
+            </div>
+          </div>
+          <div class="card"><div class="report" id="studentReport">请选择学生并点击「生成报告」。</div></div>
+        </div>
+        <div class="tabpane" id="tab-class">
+          <div class="card no-print">
+            <div class="formrow">
+              <div><button class="btn primary" onclick="genClassReport()">生成班级报告</button></div>
+              <div><button class="btn" onclick="polishReport()">AI 润色</button></div>
+              <div><button class="btn" onclick="copyReport()">复制</button></div>
+              <div><button class="btn" onclick="downloadReport()">下载 .txt</button></div>
+              <div><button class="btn" onclick="window.print()">打印 / PDF</button></div>
+            </div>
+          </div>
+          <div class="card"><div class="report" id="classReport">点击「生成班级报告」。</div></div>
+        </div>
+      </section>
+
+      <!-- 数据管理 -->
+      <section class="view" id="view-data">
+        <div class="card">
+          <h2>数据管理</h2>
+          <p class="sub">所有数据保存在本机浏览器（localStorage），不会上传到任何服务器。</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" onclick="exportCSV()">导出全部成绩 CSV</button>
+            <button class="btn" onclick="exportJSON()">备份数据 JSON</button>
+            <button class="btn" onclick="document.getElementById('restoreInput').click()">恢复备份</button>
+            <button class="btn del" onclick="clearAll()">清空全部数据</button>
+          </div>
+          <input type="file" id="restoreInput" accept=".json" style="display:none">
+        </div>
+        <div class="card">
+          <h2>数据明细 <span class="badge-count" id="recordCount">0</span></h2>
+          <p class="sub">按考试分组查看，可删除单场考试的全部记录</p>
+          <div id="examList"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal hidden" id="modal">
+  <div class="modal-box">
+    <h3 id="modalTitle">我的身份与设置</h3>
+    <div id="modalBody"></div>
+    <div style="margin-top:18px;display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn" onclick="closeModal()">取消</button>
+      <button class="btn primary" id="modalOk">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ 状态与持久化 ============ */
+const KEY = 'grade_system_v4';
+let state = {
+  students: [],                       // {id, name, cls}
+  subjects: ['C语言程序设计','高等数学','离散数学','大学英语','大学物理','人工智能'],
+  records: [],                        // {id, exam, scores: {subj:{exam, usual, examItems, usualItems}}}
+  weights: {},                        // 每科平时分占比 %，未设置为 30
+  schemes: {},                        // 每科计分方案 { usualItems:[{name,pct}], examItems:[{name,pct}] }
+  settings: { teacher:'', subject:'', apiUrl:'', apiKey:'', model:'deepseek-chat' },
+  lastImport: null
+};
+function loadState(){ try{ const s=localStorage.getItem(KEY); if(s) state=Object.assign(state,JSON.parse(s)); }catch(e){} }
+function saveState(){ localStorage.setItem(KEY,JSON.stringify(state)); }
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2800); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function clamp(n,a,b){ return Math.max(a,Math.min(b,n)); }
+function num(v){ if(v===null||v===undefined||v==='') return null; const n=parseFloat(v); return isNaN(n)?null:n; }
+function r1(v){ return Math.round(v*10)/10; }
+
+/* ============ 数据工具 ============ */
+function students(){ return state.students; }
+function studentById(id){ return state.students.find(s=>String(s.id)===String(id)); }
+function studentName(id){ const s=studentById(id); return s?s.name:String(id); }
+function studentCls(id){ const s=studentById(id); return s?s.cls:''; }
+function classes(){ const set=new Set(); state.students.forEach(s=>{ if(s.cls)set.add(s.cls); }); return [...set].sort(); }
+function subjects(){ return state.subjects; }
+/* 当前视图要展示的科目：若设置了「只看某科」身份，则只返回该科 */
+function viewSubjects(){ const s=state.settings.subject; return (s && state.subjects.includes(s)) ? [s] : state.subjects; }
+function schemeOf(subj){ return (state.schemes && state.schemes[subj]) || { usualItems:[], examItems:[{name:'期末考试',pct:100}] }; }
+function exams(){ const order=[],seen={}; state.records.forEach(r=>{ if(!seen[r.exam]){seen[r.exam]=1;order.push(r.exam);} }); return order; }
+function recordsOf(exam){ return state.records.filter(r=>r.exam===exam); }
+function recordOf(id, exam){ return state.records.find(r=>String(r.id)===String(id)&&r.exam===exam); }
+function hasData(){ return state.records.length>0 || state.students.length>0; }
+function requireData(){ if(!hasData()){ toast('请先录入或加载示例数据'); navTo('scores'); return false;} return true; }
+
+/* 分数口径（每科占比独立，支持子项目加权） */
+function wUsual(subj){ const v=(state.weights&&state.weights[subj]!=null)?state.weights[subj]:30; return clamp(v,0,100)/100; }
+function wExam(subj){ return 1-wUsual(subj); }
+function itemSum(map, items){
+  if(!map || !items || !items.length) return null;
+  const vals=items.map(it=>num(map[it.name]));
+  if(vals.some(v=>v==null)) return null;
+  const psum=items.reduce((a,b)=>a+(+b.pct||0),0)||1;
+  return r1(items.reduce((a,it,i)=>a+vals[i]*(+it.pct||0),0)/psum);
+}
+function usualOf(sc, subj){
+  if(!sc) return null;
+  if(sc.usual!=null) return num(sc.usual);
+  return itemSum(sc.usualItems, schemeOf(subj).usualItems);
+}
+function examOf(sc, subj){
+  if(!sc) return null;
+  if(sc.exam!=null) return num(sc.exam);
+  return itemSum(sc.examItems, schemeOf(subj).examItems);
+}
+function subjTotal(sc, subj){
+  const e=examOf(sc,subj), u=usualOf(sc,subj);
+  if(e!=null && u!=null) return r1(e*wExam(subj)+u*wUsual(subj));
+  if(e!=null) return r1(e);
+  if(u!=null) return r1(u);
+  return null;
+}
+function gpa4(v){
+  if(v==null) return null;
+  if(v>=90) return 4.0; if(v>=85) return 3.7; if(v>=82) return 3.3; if(v>=78) return 3.0;
+  if(v>=75) return 2.7; if(v>=72) return 2.3; if(v>=68) return 2.0; if(v>=64) return 1.5; if(v>=60) return 1.0;
+  return 0;
+}
+function totalsOf(r){
+  const list=viewSubjects().map(s=>{ const t=subjTotal(r.scores?r.scores[s]:null, s); return {subj:s,total:t,gpa:gpa4(t)}; }).filter(x=>x.total!=null);
+  const total=list.reduce((a,b)=>a+b.total,0);
+  const avg=list.length?total/list.length:0;
+  const gpa=list.length?list.reduce((a,b)=>a+b.gpa,0)/list.length:0;
+  return {total:r1(total), avg:r1(avg), gpa:r1(gpa), list};
+}
+function totalOf(r){ return totalsOf(r).total; }
+function avgOf(r){ return totalsOf(r).avg; }
+function gpaOf(r){ return totalsOf(r).gpa; }
+function rankExam(exam, by){
+  const rows=recordsOf(exam).map(r=>{ const t=totalsOf(r); return {id:r.id,name:studentName(r.id),cls:studentCls(r.id),total:t.total,avg:t.avg,gpa:t.gpa,scores:r.scores}; });
+  const key=(by==='avg')?'avg':(by==='gpa')?'gpa':'total';
+  rows.sort((a,b)=> (b[key]??-1)-(a[key]??-1) || (b.total-a.total) || String(a.id).localeCompare(String(b.id)));
+  rows.forEach((r,i)=>r.rank=i+1);
+  return rows;
+}
+function statsOf(exam){
+  const rows=recordsOf(exam), subs=viewSubjects(), res={exam,n:rows.length,subjects:{},gpa:0,avg:0,pass:0,excellent:0,max:0};
+  if(!rows.length) return res;
+  let sum=0,passN=0,excN=0,gsum=0,gcnt=0;
+  rows.forEach(r=>{ const a=avgOf(r), g=gpaOf(r); sum+=a; gsum+=g; gcnt++; if(a>=60)passN++; if(a>=85)excN++; res.max=Math.max(res.max,totalOf(r)); });
+  res.avg=sum/rows.length; res.pass=passN/rows.length*100; res.excellent=excN/rows.length*100; res.gpa=gcnt?gsum/gcnt:0;
+  subs.forEach(s=>{ const v=rows.map(r=>subjTotal(r.scores?r.scores[s]:null, s)).filter(x=>x!=null); res.subjects[s]=v.length?v.reduce((a,b)=>a+b,0)/v.length:null; });
+  return res;
+}
+function studentTrend(id){
+  const es=exams(), ranks={};
+  es.forEach(e=>rankExam(e).forEach(r=>{ ranks[e+'|'+String(r.id)]=r.rank; }));
+  return es.map(e=>{
+    const r=recordOf(id,e); if(!r) return null;
+    const t=totalsOf(r); const st=statsOf(e);
+    return {exam:e, avg:t.avg, total:t.total, gpa:t.gpa, rank:ranks[e+'|'+String(id)], classAvg:st.avg, classGpa:st.gpa, n:st.n};
+  }).filter(Boolean);
+}
+function changeHtml(d){ if(d==null) return '<span class="flat">—</span>'; if(d>0) return `<span class="up">▲ ${d}</span>`; if(d<0) return `<span class="down">▼ ${Math.abs(d)}</span>`; return '<span class="flat">持平</span>'; }
+
+/* ============ 导航 ============ */
+const titles={dashboard:'数据概览',scores:'成绩录入',students:'学生管理',subjects:'科目管理',ranking:'排名中心',student:'学生查询',analysis:'智能分析',report:'报告生成',data:'数据管理'};
+function navTo(v){
+  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('active',a.dataset.view===v));
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('active',s.id==='view-'+v));
+  document.getElementById('pageTitle').textContent=titles[v]||'';
+  renderAll();
+}
+document.querySelectorAll('.nav a').forEach(a=>a.onclick=()=>{ if(a.dataset.view==='settings'){ openSettings(); return; } navTo(a.dataset.view); });
+function switchTab(el,id){
+  el.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  const pane=el.closest('.view');
+  pane.querySelectorAll('.tabpane').forEach(p=>p.classList.remove('active'));
+  const target=document.getElementById('tab-'+id); if(target) target.classList.add('active');
+}
+
+/* ============ 原生 SVG 图表 ============ */
+function lineChart(el,series,labels,opt={}){
+  if(!el) return; const w=Math.max(320,el.clientWidth||560),h=opt.height||250;
+  const p={l:46,r:14,t:16,b:32}, iw=w-p.l-p.r, ih=h-p.t-p.b;
+  const vals=series.flatMap(s=>s.data).filter(v=>typeof v==='number'&&!isNaN(v));
+  if(!vals.length){el.innerHTML='<div class="empty">暂无数据</div>';return;}
+  let mn=opt.min!=null?opt.min:Math.min(...vals), mx=opt.max!=null?opt.max:Math.max(...vals);
+  if(mn===mx){mn-=1;mx+=1;} const pad=(mx-mn)*.12; mn-=pad;mx+=pad;
+  const X=i=>p.l+(labels.length===1?iw/2:i*iw/(labels.length-1));
+  const Y=v=>p.t+ih-(v-mn)/(mx-mn)*ih;
+  let svg=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet">`;
+  for(let g=0;g<=4;g++){ const v=mn+(mx-mn)*g/4,y=Y(v);
+    svg+=`<line x1="${p.l}" y1="${y}" x2="${w-p.r}" y2="${y}" stroke="#eef1f7"/><text x="${p.l-8}" y="${y+4}" text-anchor="end" font-size="10" fill="#9ca3af">${v.toFixed(0)}</text>`; }
+  labels.forEach((l,i)=>{ svg+=`<text x="${X(i)}" y="${h-10}" text-anchor="middle" font-size="10" fill="#9ca3af">${esc(l).slice(0,7)}</text>`; });
+  series.forEach(s=>{
+    const pts=s.data.map((v,i)=>`${X(i)},${Y(v)}`).join(' ');
+    if(s.fill) svg+=`<polygon points="${p.l},${Y(mn)} ${pts} ${X(s.data.length-1)},${Y(mn)}" fill="${s.color}" opacity=".08"/>`;
+    svg+=`<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    s.data.forEach((v,i)=>{ svg+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3.5" fill="#fff" stroke="${s.color}" stroke-width="2"><title>${esc(s.name)} ${esc(labels[i])}: ${v.toFixed(1)}</title></circle>`; });
+  });
+  el.innerHTML=svg+'</svg>';
+}
+function barChart(el,cats,data,opt={}){
+  if(!el) return; const w=Math.max(320,el.clientWidth||520),h=opt.height||250;
+  const p={l:42,r:12,t:16,b:36},iw=w-p.l-p.r,ih=h-p.t-p.b;
+  const mx=Math.max(1,...data), bw=iw/cats.length*.62;
+  let svg=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet">`;
+  for(let g=0;g<=4;g++){ const y=p.t+ih-ih*g/4; svg+=`<line x1="${p.l}" y1="${y}" x2="${w-p.r}" y2="${y}" stroke="#eef1f7"/><text x="${p.l-7}" y="${y+4}" text-anchor="end" font-size="10" fill="#9ca3af">${Math.round(mx*g/4)}</text>`; }
+  cats.forEach((c,i)=>{ const cx=p.l+iw*(i+.5)/cats.length; const bh=data[i]/mx*ih;
+    const col=opt.colors&&opt.colors[i]?opt.colors[i]:'#6366f1';
+    svg+=`<rect x="${cx-bw/2}" y="${p.t+ih-bh}" width="${bw}" height="${Math.max(1,bh)}" rx="4" fill="${col}" opacity=".88"><title>${esc(c)}: ${data[i]}</title></rect>`;
+    svg+=`<text x="${cx}" y="${p.t+ih-bh-6}" text-anchor="middle" font-size="10" fill="#6b7280">${data[i]}</text>`;
+    svg+=`<text x="${cx}" y="${h-12}" text-anchor="middle" font-size="10" fill="#9ca3af">${esc(c)}</text>`; });
+  el.innerHTML=svg+'</svg>';
+}
+function radarChart(el,axes,a,b,amax){
+  if(!el) return; const w=Math.max(300,el.clientWidth||480),h=280;
+  const cx=w/2,cy=h/2+4,R=Math.min(w,h)/2-52,n=axes.length; if(!n){el.innerHTML='<div class="empty">暂无数据</div>';return;}
+  const maxv=amax||100;
+  const pt=(i,r)=>{const ang=-Math.PI/2+i*2*Math.PI/n;return [cx+Math.cos(ang)*r,cy+Math.sin(ang)*r];};
+  let svg=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet">`;
+  [0.25,0.5,0.75,1].forEach(k=>{ const ps=axes.map((_,i)=>pt(i,R*k).join(',')).join(' '); svg+=`<polygon points="${ps}" fill="none" stroke="#e8ecf5"/>`; });
+  axes.forEach((a2,i)=>{ const [x,y]=pt(i,R); svg+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#e8ecf5"/>`;
+    const [lx,ly]=pt(i,R+22); svg+=`<text x="${lx}" y="${ly+4}" text-anchor="middle" font-size="11" fill="#6b7280">${esc(a2)}</text>`; });
+  const poly=(arr,col)=>{ const ps=arr.map((v,i)=>pt(i,R*clamp((v==null?0:v)/maxv,0,1)).join(',')).join(' ');
+    svg+=`<polygon points="${ps}" fill="${col}" opacity=".18" stroke="${col}" stroke-width="2"/>`;
+    arr.forEach((v,i)=>{const[x,y]=pt(i,R*clamp((v==null?0:v)/maxv,0,1));svg+=`<circle cx="${x}" cy="${y}" r="3" fill="${col}"><title>${esc(axes[i])}: ${(v==null?0:v).toFixed(1)}</title></circle>`;}); };
+  if(a) poly(a,'#4f46e5'); if(b) poly(b,'#94a3b8');
+  el.innerHTML=svg+'</svg><div class="legend"><span><i class="dot" style="background:#4f46e5"></i>该生</span><span><i class="dot" style="background:#94a3b8"></i>班级平均</span></div>';
+}
+
+/* ============ 渲染：概览 ============ */
+function renderAll(){
+  if(!hasData()){ renderEmpty(); return; }
+  fillCommonSelects();
+  renderDashboard(); renderScoreGrid(); renderEntryForm(); renderStudents(); renderSubjects(); renderRanking(); renderStudent(); renderAnalysis(); renderDataView();
+}
+function renderEmpty(){
+  document.getElementById('kpis').innerHTML='';
+  document.getElementById('dashTable').innerHTML='<div class="empty"><b>还没有数据</b>点击右上角「加载示例数据」或「录入成绩」开始</div>';
+  ['chartClassTrend','chartDist','rankTable','trendTable','chartTrendAvg','chartTrendRate','trendInsight','alertTable','examList','stuList','stuDetail','scoreGrid'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML='<div class="empty">暂无数据</div>';});
+  document.getElementById('recordCount').textContent='0';
+  renderEntryForm(); renderSubjects();
+}
+function renderDashboard(){
+  const es=exams(); if(!es.length){ document.getElementById('kpis').innerHTML=''; return; }
+  const last=es[es.length-1], st=statsOf(last), prev=es.length>1?statsOf(es[es.length-2]):null;
+  const delta=prev?(st.avg-prev.avg):0;
+  document.getElementById('kpis').innerHTML=`
+    <div class="kpi b1"><div class="label">学生总数</div><div class="value">${students().length}</div><div class="hint">${classes().length} 个班级 · 显示 ${viewSubjects().length} 门课程</div></div>
+    <div class="kpi b2"><div class="label">最近考试平均分</div><div class="value">${st.avg.toFixed(1)}</div><div class="hint">${esc(last)} · ${prev?(delta>=0?'▲ +':'▼ ')+delta.toFixed(1)+' 分':'首次考试'}</div></div>
+    <div class="kpi b3"><div class="label">及格率 / 优秀率</div><div class="value">${st.pass.toFixed(0)}%</div><div class="hint">优秀率 ${st.excellent.toFixed(0)}% · 平均绩点 ${st.gpa.toFixed(2)}</div></div>
+    <div class="kpi b4"><div class="label">考试场次</div><div class="value">${es.length}</div><div class="hint">成绩记录 ${state.records.length} 条 · 绩点按 4.0</div></div>`;
+  lineChart(document.getElementById('chartClassTrend'),[
+    {name:'平均分',color:'#4f46e5',data:es.map(e=>statsOf(e).avg),fill:true},
+    {name:'及格率',color:'#16a34a',data:es.map(e=>statsOf(e).pass)}
+  ],es,{height:250});
+  const subs=viewSubjects(), dist=[0,0,0,0,0];
+  recordsOf(last).forEach(r=>{ const a=avgOf(r); dist[a<60?0:a<70?1:a<80?2:a<90?3:4]++; });
+  document.getElementById('distSub').textContent=last+' · 全班 '+statsOf(last).n+' 人';
+  barChart(document.getElementById('chartDist'),['<60','60-69','70-79','80-89','≥90'],dist,{colors:['#ef4444','#f59e0b','#eab308','#22c55e','#16a34a']});
+  const rows=rankExam(last), prevMap=es.length>1?Object.fromEntries(rankExam(es[es.length-2]).map(r=>[String(r.id),r.rank])):{};
+  document.getElementById('dashTable').innerHTML='<div class="table-wrap"><table><thead><tr><th>名次</th><th>姓名</th><th>学号</th><th>班级</th>'+subs.map(s=>`<th>${esc(s)}</th>`).join('')+'<th>总分</th><th>平均</th><th>绩点</th><th>较上次</th></tr></thead><tbody>'+
+    rows.map(r=>{const d=prevMap[String(r.id)]!=null?prevMap[String(r.id)]-r.rank:null;return `<tr><td><span class="rank-badge ${r.rank<=3?'top'+r.rank:''}">${r.rank}</span></td><td><span class="stu-link" data-act="goto" data-id="${esc(r.id)}">${esc(r.name)}</span></td><td>${esc(r.id)}</td><td>${r.cls?esc(r.cls):'—'}</td>${subs.map(s=>`<td>${r.scores&&r.scores[s]?subjTotal(r.scores[s],s):'—'}</td>`).join('')}<td><b>${r.total}</b></td><td>${r.avg.toFixed(1)}</td><td class="gpa-v">${r.gpa.toFixed(2)}</td><td>${changeHtml(d)}</td></tr>`;}).join('')+'</tbody></table></div>';
+}
+
+/* ============ 渲染：成绩录入（按科目批量） ============ */
+function renderEntryForm(){
+  const subjSel=document.getElementById('entrySubj'); if(!subjSel) return;
+  const subs=subjects();
+  const cur=subjSel.value||viewSubjects()[0]||subs[0];
+  if(!subs.length){ subjSel.innerHTML='<option value="">（暂无科目，请先添加）</option>'; }
+  else if(subjSel.options.length!==subs.length || (subjSel.options[0]&&subjSel.options[0].value==='')) subjSel.innerHTML=subs.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  if(subs.length && cur && subs.includes(cur)) subjSel.value=cur;
+  const dl=document.getElementById('examListDL'); const es=exams();
+  dl.innerHTML=es.map(e=>`<option value="${esc(e)}"></option>`).join('');
+  const clsSel=document.getElementById('entryCls');
+  if(clsSel.options.length!==classes().length+1){ clsSel.innerHTML='<option value="">全部班级</option>'+classes().map(c=>`<option>${esc(c)}</option>`).join(''); }
+  const subj=subjSel.value;
+  const us=document.getElementById('entryUsual');
+  if(document.activeElement!==us) us.value=Math.round(wUsual(subj)*100);
+  document.getElementById('entryUsualV').textContent=us.value+'%';
+  const exam=document.getElementById('entryExam').value.trim();
+  const cls=clsSel.value;
+  const wrap=document.getElementById('entryForm');
+  if(!students().length){ wrap.innerHTML=`<div class="empty"><b>还没有学生</b>录入成绩前，请先添加学生（或直接加载示例数据）。<div style="margin-top:14px;display:flex;gap:8px;justify-content:center"><button class="btn primary" onclick="navTo('students')">去添加学生</button><button class="btn" onclick="loadDemo()">加载示例数据</button></div></div>`; return; }
+  if(!subj){ wrap.innerHTML='<p class="hint">请先在「科目管理」中添加科目。</p>'; return; }
+  if(!exam){ wrap.innerHTML='<p class="hint">填写考试名称后，下方会列出全班学生的录入表。</p>'; return; }
+  const scheme=schemeOf(subj);
+  const uItems=scheme.usualItems||[], eItems=scheme.examItems||[];
+  const list=students().filter(s=>!cls||s.cls===cls);
+  // 表头
+  const head='<th>学号</th><th>姓名</th><th>班级</th>'
+    + (uItems.length?uItems.map(it=>`<th>${esc(it.name)}<br><span style="font-weight:400;color:#9ca3af">平时 ${(+it.pct||0)}%</span></th>`).join(''):'')
+    + '<th>平时分<br><span style="font-weight:400;color:#9ca3af">可覆盖</span></th>'
+    + (eItems.length?eItems.map(it=>`<th>${esc(it.name)}<br><span style="font-weight:400;color:#9ca3af">考试 ${(+it.pct||0)}%</span></th>`).join(''):'')
+    + '<th>考试分<br><span style="font-weight:400;color:#9ca3af">可覆盖</span></th>'
+    + '<th>总分</th><th>绩点</th>';
+  const rows=list.map(st=>{
+    const rec=recordOf(st.id,exam); const sc=rec&&rec.scores?rec.scores[subj]:null;
+    const uAuto=itemSum(sc?sc.usualItems:null,uItems), eAuto=itemSum(sc?sc.examItems:null,eItems);
+    const uFinal=usualOf(sc,subj), eFinal=examOf(sc,subj), total=subjTotal(sc,subj);
+    let cells='';
+    uItems.forEach(it=>{ cells+=`<td><input class="sc-in" type="number" min="0" max="100" data-role="usualItem" data-item="${esc(it.name)}" data-exam="${esc(exam)}" data-id="${esc(st.id)}" data-subj="${esc(subj)}" value="${sc&&sc.usualItems&&sc.usualItems[it.name]!=null?sc.usualItems[it.name]:''}" placeholder="分数"></td>`; });
+    cells+=`<td><div class="sc-cell"><input class="sc-in" type="number" min="0" max="100" data-role="usual" data-exam="${esc(exam)}" data-id="${esc(st.id)}" data-subj="${esc(subj)}" value="${sc&&sc.usual!=null?sc.usual:''}" placeholder="${uAuto!=null?uAuto:'手填'}"><span class="sc-total">${uFinal!=null?uFinal.toFixed(1):'—'}</span></div></td>`;
+    eItems.forEach(it=>{ cells+=`<td><input class="sc-in" type="number" min="0" max="100" data-role="examItem" data-item="${esc(it.name)}" data-exam="${esc(exam)}" data-id="${esc(st.id)}" data-subj="${esc(subj)}" value="${sc&&sc.examItems&&sc.examItems[it.name]!=null?sc.examItems[it.name]:''}" placeholder="分数"></td>`; });
+    cells+=`<td><div class="sc-cell"><input class="sc-in" type="number" min="0" max="100" data-role="exam" data-exam="${esc(exam)}" data-id="${esc(st.id)}" data-subj="${esc(subj)}" value="${sc&&sc.exam!=null?sc.exam:''}" placeholder="${eAuto!=null?eAuto:'手填'}"><span class="sc-total">${eFinal!=null?eFinal.toFixed(1):'—'}</span></div></td>`;
+    cells+=`<td><b>${total!=null?total.toFixed(1):'—'}</b></td><td class="gpa-v">${total!=null?gpa4(total).toFixed(1):'—'}</td>`;
+    return `<tr><td>${esc(st.id)}</td><td>${esc(st.name)}</td><td>${esc(st.cls||'—')}</td>${cells}</tr>`;
+  }).join('');
+  wrap.innerHTML=`<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>
+    <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn primary" data-act="saveBatch">保存 ${esc(subj)} 成绩（${list.length} 人）</button><span class="hint">本课：考试分占 ${(wExam(subj)*100).toFixed(0)}% + 平时分占 ${(wUsual(subj)*100).toFixed(0)}%。项目分按各自占比自动汇总，可在「平时分/考试分」列手动覆盖凑整。</span></div>`;
+}
+function saveBatch(){
+  const exam=document.getElementById('entryExam').value.trim();
+  const subj=document.getElementById('entrySubj').value;
+  const us=clamp(num(document.getElementById('entryUsual').value) ?? Math.round(wUsual(subj)*100), 0, 100);
+  if(!subj){ toast('请选择科目'); return; }
+  if(!exam){ toast('请填写考试名称'); return; }
+  state.weights[subj]=Math.round(us);
+  let n=0;
+  document.querySelectorAll('#entryForm input[data-role]').forEach(inp=>{
+    const v=num(inp.value); const id=inp.dataset.id, role=inp.dataset.role;
+    let rec=recordOf(id,exam);
+    if(!rec){ rec={id:String(id),exam:exam,scores:{}}; state.records.push(rec); }
+    if(!rec.scores[subj]) rec.scores[subj]={};
+    const sc=rec.scores[subj];
+    if(role==='usualItem'){ if(!sc.usualItems)sc.usualItems={}; sc.usualItems[inp.dataset.item]=v; n++; }
+    else if(role==='examItem'){ if(!sc.examItems)sc.examItems={}; sc.examItems[inp.dataset.item]=v; n++; }
+    else if(role==='usual'){ sc.usual=v; if(v!=null)n++; }
+    else if(role==='exam'){ sc.exam=v; if(v!=null)n++; }
+  });
+  saveState(); renderAll(); toast(`已保存 ${subj} · ${exam}（写入 ${n} 个分数）`);
+}
+function renderScoreGrid(){
+  const sel=document.getElementById('gridExam'); const es=exams();
+  if(sel.options.length!==es.length){ sel.innerHTML=es.map(e=>`<option>${esc(e)}</option>`).join(''); }
+  const clsSel=document.getElementById('gridCls');
+  if(clsSel.options.length!==classes().length+1){ clsSel.innerHTML='<option value="">全部班级</option>'+classes().map(c=>`<option>${esc(c)}</option>`).join(''); }
+  const subjSel=document.getElementById('gridSubj');
+  if(subjSel.options.length!==viewSubjects().length+1){ subjSel.innerHTML='<option value="">全部科目</option>'+viewSubjects().map(s=>`<option>${esc(s)}</option>`).join(''); }
+  const exam=sel.value||es[es.length-1]; const cls=clsSel.value; const subjF=subjSel.value;
+  if(!exam){ document.getElementById('scoreGrid').innerHTML='<div class="empty">暂无考试数据</div>'; return; }
+  let rows=rankExam(exam).filter(r=>!cls||r.cls===cls);
+  const subs=subjF?[subjF]:viewSubjects();
+  const head='<tr><th>名次</th><th>姓名</th><th>学号</th><th>班级</th>'+subs.map(s=>`<th>${esc(s)}<br><span style="font-weight:400;color:#9ca3af">考试/平时/总分</span></th>`).join('')+'<th>总分</th><th>平均</th><th>绩点</th><th>操作</th></tr>';
+  const body=rows.map(r=>`<tr>
+    <td><span class="rank-badge ${r.rank<=3?'top'+r.rank:''}">${r.rank}</span></td>
+    <td><span class="stu-link" data-act="goto" data-id="${esc(r.id)}">${esc(r.name)}</span></td>
+    <td>${esc(r.id)}</td><td>${r.cls?esc(r.cls):'—'}</td>
+    ${subs.map(s=>{ const sc=r.scores&&r.scores[s]?r.scores[s]:null; const eF=examOf(sc,s), uF=usualOf(sc,s);
+      return `<td><div class="sc-cell">
+        <input class="sc-in" type="number" min="0" max="100" data-act="editScore" data-exam="${esc(exam)}" data-id="${esc(r.id)}" data-subj="${esc(s)}" data-field="exam" value="${sc&&sc.exam!=null?sc.exam:''}" placeholder="${eF!=null?'考:'+eF:'考'}">
+        <input class="sc-in" type="number" min="0" max="100" data-act="editScore" data-exam="${esc(exam)}" data-id="${esc(r.id)}" data-subj="${esc(s)}" data-field="usual" value="${sc&&sc.usual!=null?sc.usual:''}" placeholder="${uF!=null?'平:'+uF:'平'}">
+        <span class="sc-total">${subjTotal(sc,s)!=null?subjTotal(sc,s).toFixed(1):'—'}</span>
+      </div></td>`; }).join('')}
+    <td><b>${r.total}</b></td><td>${r.avg.toFixed(1)}</td><td class="gpa-v">${r.gpa.toFixed(2)}</td>
+    <td><button class="btn sm del" data-act="delRecord" data-exam="${esc(exam)}" data-id="${esc(r.id)}">删除</button></td>
+  </tr>`).join('');
+  document.getElementById('scoreGrid').innerHTML='<div class="table-wrap"><table><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';
+}
+function addBlankRecord(){
+  if(!students().length){ toast('请先添加学生'); return; }
+  const sel=document.getElementById('gridExam'); const es=exams();
+  if(!es.length){ toast('请先录入一场考试'); return; }
+  const exam=sel.value||es[es.length-1];
+  const existing=new Set(recordsOf(exam).map(r=>String(r.id)));
+  const candidates=students().filter(s=>!existing.has(String(s.id)));
+  if(!candidates.length){ toast('本场考试所有学生均已有成绩'); return; }
+  openPickStudent(candidates, exam);
+}
+function openPickStudent(candidates, exam){
+  const opts=candidates.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} · ${esc(s.id)} · ${esc(s.cls||'未分班')}</option>`).join('');
+  document.getElementById('modalTitle').textContent='新增本场成绩记录';
+  document.getElementById('modalBody').innerHTML=`<label>考试</label><p class="hint">${esc(exam)}</p><label>选择学生</label><select id="pickStu">${opts}</select>`;
+  document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('modalOk').onclick=()=>{
+    const id=document.getElementById('pickStu').value;
+    if(!recordOf(id,exam)){ state.records.push({id:String(id),exam:exam,scores:{}}); saveState(); renderAll(); toast('已新增记录，请在表格中填写成绩'); }
+    closeModal();
+  };
+}
+
+/* ============ 渲染：学生管理（班级折叠） ============ */
+function renderStudents(){
+  const ss=students();
+  const byCls={};
+  ss.forEach(s=>{ (byCls[s.cls||'未分班']=byCls[s.cls||'未分班']||[]).push(s); });
+  const keys=Object.keys(byCls).sort();
+  const html=keys.map((cls,i)=>{
+    const rows=byCls[cls].map(s=>`<tr>
+      <td>${esc(s.id)}</td>
+      <td><input value="${esc(s.name)}" data-act="editStuName" data-id="${esc(s.id)}"></td>
+      <td><input value="${esc(s.cls||'')}" data-act="editStuCls" data-id="${esc(s.id)}" placeholder="未分班"></td>
+      <td>${state.records.filter(r=>String(r.id)===String(s.id)).length} 条</td>
+      <td><button class="btn sm" data-act="goto" data-id="${esc(s.id)}">查看</button> <button class="btn sm del" data-act="delStudent" data-id="${esc(s.id)}">删除</button></td>
+    </tr>`).join('');
+    return `<details class="group" ${i===0?'open':''}><summary>${esc(cls)} <span class="cls-tag">${byCls[cls].length} 人</span></summary><div class="gbody"><div class="table-wrap" style="max-height:none;border:none"><table><thead><tr><th>学号</th><th>姓名</th><th>班级</th><th>记录数</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table></div></div></details>`;
+  }).join('');
+  document.getElementById('stuList').innerHTML=html||'<div class="empty"><b>暂无学生</b>请在上方添加，或通过「成绩录入 → 上传」自动创建。</div>';
+}
+function addStudent(){
+  const id=document.getElementById('addStuId').value.trim();
+  const name=document.getElementById('addStuName').value.trim();
+  const cls=document.getElementById('addStuCls').value.trim();
+  if(!id||!name){ toast('请填写学号和姓名'); return; }
+  if(studentById(id)){ toast('学号已存在'); return; }
+  state.students.push({id:String(id),name,cls});
+  saveState(); renderAll();
+  document.getElementById('addStuId').value=''; document.getElementById('addStuName').value=''; document.getElementById('addStuCls').value='';
+  toast('已添加 '+name);
+}
+function delStudent(id){
+  const s=studentById(id); if(!s) return;
+  if(!confirm('删除学生「'+s.name+'」及其全部成绩记录？'))return;
+  state.students=state.students.filter(x=>String(x.id)!==String(id));
+  state.records=state.records.filter(r=>String(r.id)!==String(id));
+  saveState(); renderAll(); toast('已删除');
+}
+
+/* ============ 渲染：科目管理 ============ */
+function renderSubjects(){
+  const list=subjects();
+  const html=list.map((s,i)=>{
+    const sch=schemeOf(s);
+    const uItems=sch.usualItems||[], eItems=sch.examItems||[];
+    const uRows=uItems.map((it,idx)=>`<div class="item-row">
+      <input data-act="itemName" data-subj="${esc(s)}" data-type="usual" data-idx="${idx}" value="${esc(it.name)}" style="width:130px">
+      <input data-act="itemPct" data-subj="${esc(s)}" data-type="usual" data-idx="${idx}" type="number" min="0" max="100" value="${+it.pct||0}" style="width:70px"> %
+      <button class="btn sm del" data-act="delItem" data-subj="${esc(s)}" data-type="usual" data-idx="${idx}">删除</button>
+    </div>`).join('');
+    const eRows=eItems.map((it,idx)=>`<div class="item-row">
+      <input data-act="itemName" data-subj="${esc(s)}" data-type="exam" data-idx="${idx}" value="${esc(it.name)}" style="width:130px">
+      <input data-act="itemPct" data-subj="${esc(s)}" data-type="exam" data-idx="${idx}" type="number" min="0" max="100" value="${+it.pct||0}" style="width:70px"> %
+      <button class="btn sm del" data-act="delItem" data-subj="${esc(s)}" data-type="exam" data-idx="${idx}">删除</button>
+    </div>`).join('');
+    return `<details class="group" ${i===0?'open':''}>
+      <summary>${esc(s)} · 平时分占 <b>${Math.round(wUsual(s)*100)}%</b></summary>
+      <div class="gbody">
+        <label>平时分占比（拖动）</label>
+        <div style="display:flex;gap:8px;align-items:center"><input type="range" class="range" min="0" max="100" step="5" value="${Math.round(wUsual(s)*100)}" data-act="weightRange" data-subj="${esc(s)}" oninput="this.nextElementSibling.textContent=this.value+'%'"><b style="min-width:38px">${Math.round(wUsual(s)*100)}%</b></div>
+        <p class="hint">考试分占比 = 100% − 平时分占比。总分 = 考试分×占比 + 平时分×占比。</p>
+        <label>平时分构成（可选，留空则平时分直接手填）</label>
+        ${uRows||'<p class="hint">未配置，录入时直接填平时分。</p>'}
+        <div style="margin-top:4px"><button class="btn sm" data-act="addItem" data-subj="${esc(s)}" data-type="usual">+ 添加平时项目</button></div>
+        <label>考试分构成（如 期中 40% + 期末 60%）</label>
+        ${eRows||'<p class="hint">未配置，录入时直接填考试分。</p>'}
+        <div style="margin-top:4px"><button class="btn sm" data-act="addItem" data-subj="${esc(s)}" data-type="exam">+ 添加考试项目</button></div>
+        <div style="margin-top:14px"><button class="btn sm del" data-act="delSubj" data-subj="${esc(s)}">删除该科目</button></div>
+      </div>
+    </details>`;
+  }).join('');
+  document.getElementById('subjList').innerHTML=html||'<div class="empty"><b>暂无科目</b>请在上方添加。</div>';
+}
+function addSubject(){
+  const v=document.getElementById('addSubj').value.trim();
+  if(!v){ toast('请输入科目名'); return; }
+  if(subjects().includes(v)){ toast('科目已存在'); return; }
+  state.subjects.push(v); state.weights[v]=30; state.schemes[v]={usualItems:[],examItems:[{name:'期末考试',pct:100}]};
+  saveState(); renderAll(); document.getElementById('addSubj').value=''; toast('已添加科目 '+v);
+}
+function delSubject(s){
+  if(!confirm('删除科目「'+s+'」？（将同时移除所有记录中该科成绩）'))return;
+  state.subjects=state.subjects.filter(x=>x!==s);
+  delete state.weights[s]; delete state.schemes[s];
+  state.records.forEach(r=>{ if(r.scores) delete r.scores[s]; });
+  saveState(); renderAll(); toast('已删除科目');
+}
+function openAddItem(subj, type){
+  const isUsual = type==='usual';
+  document.getElementById('modalTitle').textContent = isUsual ? '添加平时项目' : '添加考试项目';
+  document.getElementById('modalBody').innerHTML = `
+    <label>科目</label><p class="hint">${esc(subj)}</p>
+    <label>项目名称</label><input id="newItemName" placeholder="如 ${isUsual?'作业 / 课堂测验':'期中考试'}">
+    <label>占比（%）</label><input id="newItemPct" type="number" min="0" max="100" value="${isUsual?0:100}" placeholder="0-100">
+    <p class="hint">${isUsual?'平时分':'考试分'}将由各项目按占比加权得出，各项目占比之和建议为 100%。</p>`;
+  document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('modalOk').onclick=()=>{
+    const name=document.getElementById('newItemName').value.trim();
+    const pct=clamp(num(document.getElementById('newItemPct').value) ?? 0, 0, 100);
+    if(!name){ toast('请填写项目名称'); return; }
+    const sch=schemeOf(subj);
+    const arr=isUsual?sch.usualItems:sch.examItems;
+    arr.push({name, pct:Math.round(pct)});
+    state.schemes[subj]=sch; saveState(); closeModal(); renderAll(); toast('已添加项目「'+name+'」');
+  };
+}
+
+/* ============ 渲染：排名 ============ */
+function renderRanking(){
+  const sel=document.getElementById('rankExam'), es=exams();
+  if(sel.options.length!==es.length){ sel.innerHTML=es.map(e=>`<option>${esc(e)}</option>`).join(''); }
+  const clsSel=document.getElementById('rankCls');
+  if(clsSel.options.length!==classes().length+1){ clsSel.innerHTML='<option value="">全部班级</option>'+classes().map(c=>`<option>${esc(c)}</option>`).join(''); }
+  const exam=sel.value||es[es.length-1]; if(!exam){ document.getElementById('rankTable').innerHTML='<div class="empty">暂无数据</div>'; return; }
+  const by=document.getElementById('rankBy').value||'total';
+  const cls=clsSel.value;
+  const kw=(document.getElementById('rankSearch').value||'').trim();
+  let rows=rankExam(exam,by).filter(r=>!cls||r.cls===cls);
+  if(kw) rows=rows.filter(r=>r.name.includes(kw)||String(r.id).includes(kw));
+  const subs=viewSubjects(), prev=es[es.indexOf(exam)-1], pm=prev?Object.fromEntries(rankExam(prev).map(r=>[String(r.id),r.rank])):{};
+  document.getElementById('rankTable').innerHTML='<div class="table-wrap"><table><thead><tr><th>名次</th><th>姓名</th><th>学号</th><th>班级</th>'+subs.map(s=>`<th>${esc(s)}</th>`).join('')+'<th>总分</th><th>平均分</th><th>绩点</th><th>名次变化</th></tr></thead><tbody>'+
+   rows.map(r=>`<tr><td><span class="rank-badge ${r.rank<=3?'top'+r.rank:''}">${r.rank}</span></td><td><span class="stu-link" data-act="goto" data-id="${esc(r.id)}">${esc(r.name)}</span></td><td>${esc(r.id)}</td><td>${r.cls?esc(r.cls):'—'}</td>${subs.map(s=>`<td>${r.scores&&r.scores[s]?subjTotal(r.scores[s],s):'—'}</td>`).join('')}<td><b>${r.total}</b></td><td>${r.avg.toFixed(1)}</td><td class="gpa-v">${r.gpa.toFixed(2)}</td><td>${changeHtml(pm[String(r.id)]!=null?pm[String(r.id)]-r.rank:null)}</td></tr>`).join('')+'</tbody></table></div>';
+}
+
+/* ============ 渲染：学生查询 ============ */
+function filterStuSelect(){ renderStudent(true); }
+function renderStudent(keepFilter){
+  const sel=document.getElementById('stuSelect'); if(!sel) return;
+  const ss=students();
+  const kw=(document.getElementById('stuSearch').value||'').trim();
+  const list=kw?ss.filter(s=>s.name.includes(kw)||String(s.id).includes(kw)):ss;
+  const cur=keepFilter?sel.value:(sel.value||(ss[0]&&ss[0].id));
+  sel.innerHTML=list.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} · ${esc(s.id)} · ${esc(s.cls||'未分班')}</option>`).join('');
+  if(cur && list.some(s=>String(s.id)===String(cur))) sel.value=cur;
+  const id=sel.value||(list[0]&&list[0].id);
+  const wrap=document.getElementById('stuDetail');
+  if(!id){ wrap.innerHTML='<div class="empty"><b>暂无学生</b>请先在「学生管理」中添加。</div>'; return; }
+  const s=studentById(id), t=studentTrend(id), subs=viewSubjects();
+  const lastExam=t.length?t[t.length-1].exam:null;
+  const rec=lastExam?recordOf(id,lastExam):null;
+  const st=lastExam?statsOf(lastExam):null;
+  const curStat=t.length?t[t.length-1]:null;
+  const firstStat=t.length?t[0]:null;
+  const gap=t.length>1?curStat.avg-firstStat.avg:0;
+  const lastList=rec?totalsOf(rec).list:[];
+  const weak=lastList.filter(x=>st&&st.subjects[x.subj]!=null&&x.total<st.subjects[x.subj]-5).map(x=>x.subj);
+  const strong=lastList.filter(x=>st&&st.subjects[x.subj]!=null&&x.total>st.subjects[x.subj]+5).map(x=>x.subj);
+  const fail=lastList.filter(x=>x.total<60).map(x=>x.subj);
+  const trendRows=t.map((x,i)=>`<tr><td><b>${esc(x.exam)}</b></td><td>${x.total}</td><td>${x.avg.toFixed(1)}</td><td class="gpa-v">${x.gpa.toFixed(2)}</td><td>${x.classAvg.toFixed(1)}</td><td class="${x.avg>=x.classAvg?'up':'down'}">${x.avg>=x.classAvg?'+':''}${(x.avg-x.classAvg).toFixed(1)}</td><td>${x.rank}/${x.n}</td><td>${i?changeHtml(t[i-1].rank-x.rank):'—'}</td></tr>`).join('');
+  const lastRow=lastList.map(x=>`<tr><td>${esc(x.subj)}</td><td>${examOf(rec&&rec.scores?rec.scores[x.subj]:null,x.subj)!=null?examOf(rec.scores[x.subj],x.subj):'—'}</td><td>${usualOf(rec&&rec.scores?rec.scores[x.subj]:null,x.subj)!=null?usualOf(rec.scores[x.subj],x.subj):'—'}</td><td><b>${x.total.toFixed(1)}</b></td><td class="gpa-v">${x.gpa.toFixed(1)}</td><td>${st&&st.subjects[x.subj]!=null?st.subjects[x.subj].toFixed(1):'—'}</td></tr>`).join('');
+  wrap.innerHTML=`
+    <div class="card">
+      <div class="grid g4">
+        <div class="kpi b1"><div class="label">学生</div><div class="value" style="font-size:22px">${esc(s.name)}</div><div class="hint">学号 ${esc(s.id)} · ${esc(s.cls||'未分班')}</div></div>
+        <div class="kpi b2"><div class="label">最近平均分</div><div class="value">${curStat?curStat.avg.toFixed(1):'—'}</div><div class="hint">${lastExam?esc(lastExam):'暂无考试'}</div></div>
+        <div class="kpi b3"><div class="label">绩点 (4.0)</div><div class="value">${curStat?curStat.gpa.toFixed(2):'—'}</div><div class="hint">累计${gap>=0?'进步':'退步'} ${Math.abs(gap).toFixed(1)} 分</div></div>
+        <div class="kpi b4"><div class="label">最近名次</div><div class="value">${curStat?curStat.rank+'/'+curStat.n:'—'}</div><div class="hint">共 ${t.length} 次考试</div></div>
+      </div>
+    </div>
+    <div class="grid g2">
+      <div class="card"><h2>成绩走向（平均分 vs 班级平均）</h2><div id="stuTrendChart"></div></div>
+      <div class="card"><h2>最近一次科目对比</h2><div id="stuRadar"></div></div>
+    </div>
+    <div class="card"><h2>历次总体情况</h2><div class="table-wrap"><table><thead><tr><th>考试</th><th>总分</th><th>平均分</th><th>绩点</th><th>班级平均</th><th>差值</th><th>名次</th><th>名次变化</th></tr></thead><tbody>${trendRows||'<tr><td class="empty">暂无成绩</td></tr>'}</tbody></table></div></div>
+    <div class="card"><h2>${lastExam?esc(lastExam):'最近考试'} · 各科明细</h2><div class="table-wrap"><table><thead><tr><th>科目</th><th>考试分</th><th>平时分</th><th>总分</th><th>绩点</th><th>班级平均</th></tr></thead><tbody>${lastRow||'<tr><td class="empty">暂无成绩</td></tr>'}</tbody></table></div></div>
+    <div class="card"><h2>学情小结</h2><div class="report">${esc(s.name)}（${esc(s.id)}）：共参与 ${t.length} 次考试。
+优势科目：${strong.length?strong.join('、'):'暂无明显优势'}；薄弱科目：${weak.length?weak.join('、'):'与班级平均基本持平'}${fail.length?'；不及格：'+fail.join('、'):''}。
+整体${gap>=0?'呈进步趋势':'呈下滑趋势'}，累计${Math.abs(gap).toFixed(1)} 分，建议${gap<0?'加强错题复盘与家校沟通':'保持节奏、在薄弱科目上针对性提升'}。</div></div>`;
+  lineChart(document.getElementById('stuTrendChart'),[{name:'该生平均',color:'#4f46e5',data:t.map(x=>x.avg),fill:true},{name:'班级平均',color:'#94a3b8',data:t.map(x=>x.classAvg)}],t.map(x=>x.exam),{height:250});
+  radarChart(document.getElementById('stuRadar'),subs,lastList.map(x=>x.total),subs.map(s=>st&&st.subjects[s]!=null?st.subjects[s]:0));
+}
+
+/* ============ 渲染：分析 ============ */
+function renderAnalysis(){ if(!state.records.length) return; renderTrend(); renderAlerts(); }
+function renderTrend(){
+  const es=exams(), sts=es.map(e=>statsOf(e));
+  document.getElementById('trendTable').innerHTML='<thead><tr><th>考试</th><th>人数</th><th>平均分</th><th>及格率</th><th>优秀率</th><th>平均绩点</th><th>最高总分</th><th>较上次均分</th></tr></thead><tbody>'+
+   sts.map((s,i)=>`<tr><td><b>${esc(s.exam)}</b></td><td>${s.n}</td><td>${s.avg.toFixed(1)}</td><td>${s.pass.toFixed(1)}%</td><td>${s.excellent.toFixed(1)}%</td><td class="gpa-v">${s.gpa.toFixed(2)}</td><td>${s.max}</td><td>${i?changeHtml(s.avg-sts[i-1].avg):'—'}</td></tr>`).join('')+'</tbody>';
+  lineChart(document.getElementById('chartTrendAvg'),[{name:'平均分',color:'#4f46e5',data:sts.map(s=>+s.avg.toFixed(1)),fill:true}],es,{height:230,min:0,max:100});
+  lineChart(document.getElementById('chartTrendRate'),[{name:'及格率',color:'#16a34a',data:sts.map(s=>+s.pass.toFixed(1)),fill:true},{name:'优秀率',color:'#f59e0b',data:sts.map(s=>+s.excellent.toFixed(1))}],es,{height:230,min:0,max:100});
+  const first=sts[0],last=sts[sts.length-1],diff=last.avg-first.avg;
+  const subAvgs=viewSubjects().map(s=>({s,v:last.subjects[s]==null?null:last.subjects[s]})).filter(x=>x.v!=null).sort((a,b)=>a.v-b.v);
+  const improving=students().filter(st=>{const t=studentTrend(st.id);return t.length>1&&t[t.length-1].avg-t[0].avg>3;}).length;
+  document.getElementById('trendInsight').textContent=
+   `【整体走势】从「${first.exam}」到「${last.exam}」，平均分由 ${first.avg.toFixed(1)} 变为 ${last.avg.toFixed(1)}，${diff>=0?'提升':'下降'} ${Math.abs(diff).toFixed(1)} 分；及格率 ${last.pass.toFixed(1)}%，优秀率 ${last.excellent.toFixed(1)}%，平均绩点 ${last.gpa.toFixed(2)}。\n`+
+   `【学科结构】当前最薄弱科目为「${subAvgs[0]?subAvgs[0].s:'—'}」（平均 ${subAvgs[0]?subAvgs[0].v.toFixed(1):'—'} 分），最强科目为「${subAvgs[subAvgs.length-1]?subAvgs[subAvgs.length-1].s:'—'}」（平均 ${subAvgs[subAvgs.length-1]?subAvgs[subAvgs.length-1].v.toFixed(1):'—'} 分）。\n`+
+   `【群体变化】共 ${students().length} 名学生，其中 ${improving} 人累计进步超过 3 分。${last.pass<70?'⚠ 及格率偏低，建议安排基础补强与分层作业。':'✅ 整体达标情况良好，可适度提高拔高题比例。'}`;
+}
+function renderAlerts(){
+  const subs=viewSubjects(), list=[];
+  students().forEach(st=>{
+    const t=studentTrend(st.id); if(t.length<2)return;
+    const delta=t[t.length-1].avg-t[0].avg;
+    const diffs=t.slice(1).map((x,i)=>x.avg-t[i].avg), vol=Math.sqrt(diffs.reduce((a,b)=>a+b*b,0)/diffs.length);
+    const lastRec=recordOf(st.id,exams()[exams().length-1]);
+    const lastList=lastRec?totalsOf(lastRec).list:[];
+    const fail=lastList.filter(x=>x.total<60).map(x=>x.subj);
+    const tags=[]; if(delta<-3)tags.push(['bad','持续退步 '+delta.toFixed(1)+'分']); if(vol>7)tags.push(['warn','成绩波动大']); if(fail.length)tags.push(['bad','不及格：'+fail.join('/')]);
+    if(tags.length) list.push({id:st.id,name:st.name,cls:st.cls,delta,vol,tags});
+  });
+  list.sort((a,b)=>a.delta-b.delta);
+  document.getElementById('alertTable').innerHTML=list.length?'<thead><tr><th>姓名</th><th>学号</th><th>班级</th><th>累计变化</th><th>波动指数</th><th>预警标签</th></tr></thead><tbody>'+
+    list.map(x=>`<tr><td><span class="stu-link" data-act="goto" data-id="${esc(x.id)}">${esc(x.name)}</span></td><td>${esc(x.id)}</td><td>${esc(x.cls||'—')}</td><td class="${x.delta>=0?'up':'down'}">${x.delta>=0?'+':''}${x.delta.toFixed(1)}</td><td>${x.vol.toFixed(1)}</td><td>${x.tags.map(t=>`<span class="tag ${t[0]}">${esc(t[1])}</span>`).join('')}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="empty">✅ 暂未发现明显异常学生</td></tr></tbody>';
+}
+
+/* ============ 智能问答 Agent ============ */
+function quickAsk(q){ document.getElementById('agentQ').value=q; askAgent(); navTo('analysis'); switchTab(document.querySelector('[data-tab="agent"]'),'agent'); }
+function askAgent(){
+  if(!requireData())return;
+  const q=document.getElementById('agentQ').value.trim(); if(!q)return;
+  const box=document.getElementById('agentAnswer'); box.classList.add('show');
+  const es=exams(), last=es[es.length-1], st=statsOf(last);
+  const names=students().map(s=>s.name), hit=names.find(n=>q.includes(n));
+  let ans='';
+  if(q.includes('及格')||q.includes('优秀')) ans=`最近一次考试「${last}」：及格率 ${st.pass.toFixed(1)}%，优秀率 ${st.excellent.toFixed(1)}%，平均绩点 ${st.gpa.toFixed(2)}。平均 ${st.avg.toFixed(1)} 分。`;
+  else if(q.includes('退步')||q.includes('下降')){
+    const ds=students().map(s=>({n:s.name,id:s.id,t:studentTrend(s.id)})).filter(x=>x.t.length>1).map(x=>({n:x.n,id:x.id,d:x.t[x.t.length-1].avg-x.t[0].avg})).sort((a,b)=>a.d-b.d).slice(0,3);
+    ans='退步最明显的学生：'+ds.map(x=>`${x.n}（${x.d.toFixed(1)} 分）`).join('、')+'。建议查看「学情预警」标签页了解详情。';
+  }
+  else if(q.includes('进步')&&hit){ const st2=students().find(s=>s.name===hit); const t=studentTrend(st2.id); ans=`${hit} 历次平均分为 ${t.map(x=>x.avg.toFixed(1)).join(' → ')}，累计${t[t.length-1].avg>=t[0].avg?'进步':'退步'} ${Math.abs(t[t.length-1].avg-t[0].avg).toFixed(1)} 分，最新绩点 ${t[t.length-1].gpa.toFixed(2)}，名次 ${t[t.length-1].rank}/${st.n}。`; }
+  else if(q.includes('科')||q.includes('学科')){
+    const arr=viewSubjects().map(s=>({s,v:st.subjects[s]==null?null:st.subjects[s]})).filter(x=>x.v!=null).sort((a,b)=>a.v-b.v);
+    ans='最近考试中，平均分最低的是「'+arr[0].s+'」('+arr[0].v.toFixed(1)+' 分)，最高的是「'+arr[arr.length-1].s+'」('+arr[arr.length-1].v.toFixed(1)+' 分)。';
+  }
+  else if(hit){ const s=students().find(x=>x.name===hit),t=studentTrend(s.id); ans=`${hit}：共 ${t.length} 次成绩，最新平均 ${t[t.length-1].avg.toFixed(1)} 分，绩点 ${t[t.length-1].gpa.toFixed(2)}，名次 ${t[t.length-1].rank}/${st.n}。`; }
+  else ans=`已识别 ${es.length} 次考试、${students().length} 名学生、${viewSubjects().length} 门课程。你可以问我："某同学的进步情况"、"班级及格率"、"哪科最弱"、"谁退步最明显"。`;
+  box.innerHTML='<b>🤖 本地分析 Agent：</b><br>'+esc(ans);
+}
+
+/* ============ 报告生成（纯文本，无 Markdown 井号） ============ */
+function fillCommonSelects(){
+  const ss=students(), opts=ss.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} · ${esc(s.id)} · ${esc(s.cls||'未分班')}</option>`).join('');
+  ['reportStudent'].forEach(id=>{const e=document.getElementById(id);if(e&&e.options.length!==ss.length)e.innerHTML=opts;});
+}
+function genStudentReport(){
+  if(!requireData())return; const id=document.getElementById('reportStudent').value||students()[0].id;
+  const st=students().find(s=>String(s.id)===String(id)); if(!st)return;
+  const t=studentTrend(id), last=exams()[exams().length-1];
+  if(!t.length){ document.getElementById('studentReport').textContent=st.name+' 同学\n暂无成绩记录，请先在「成绩录入」中为该生录入成绩。'; return; }
+  const rec=recordOf(id,last), cls=statsOf(last);
+  const lastList=rec?totalsOf(rec).list:[];
+  const strong=lastList.filter(x=>cls.subjects[x.subj]!=null&&x.total>cls.subjects[x.subj]+5).map(x=>x.subj);
+  const weak=lastList.filter(x=>cls.subjects[x.subj]!=null&&x.total<cls.subjects[x.subj]-5).map(x=>x.subj);
+  const fail=lastList.filter(x=>x.total<60).map(x=>x.subj);
+  const delta=t[t.length-1].avg-t[0].avg, cur=t[t.length-1];
+  const line='──────────────────────────────';
+  const txt=st.name+' 同学 · 个人成绩分析报告\n'+
+'生成时间：'+new Date().toLocaleString('zh-CN')+'　学号：'+st.id+'　班级：'+(st.cls||'未分班')+'　制表：'+(state.settings.teacher||'教师')+'\n\n'+
+'一、总体表现\n'+
+'　当前考试：'+last+'\n'+
+'　平均分：'+cur.avg.toFixed(1)+' 分（班级平均 '+cls.avg.toFixed(1)+' 分）\n'+
+'　绩点（4.0）：'+cur.gpa.toFixed(2)+'\n'+
+'　总分：'+cur.total+' 分　班级排名：第 '+cur.rank+' 名 / '+cls.n+' 人\n\n'+
+'二、历次变化\n'+
+t.map((x,i)=>'　'+x.exam+'：平均 '+x.avg.toFixed(1)+' 分，绩点 '+x.gpa.toFixed(2)+'，名次 '+x.rank+(i?('（较上次'+(x.rank<t[i-1].rank?'进步':'退步')+' '+Math.abs(t[i-1].rank-x.rank)+' 名）'):'')).join('\n')+'\n\n'+
+'累计变化：'+(delta>=0?'提升':'下降')+' '+Math.abs(delta).toFixed(1)+' 分。'+(delta<-3?'呈现较明显下滑趋势，需重点关注。':delta>3?'进步显著，值得肯定。':'整体保持稳定。')+'\n\n'+
+'三、学科诊断（含平时分与考试分）\n'+
+lastList.map(x=>'　'+x.subj+'：总分 '+x.total.toFixed(1)+'（考试分 '+(examOf(rec.scores[x.subj],x.subj)!=null?examOf(rec.scores[x.subj],x.subj):'—')+' + 平时分 '+(usualOf(rec.scores[x.subj],x.subj)!=null?usualOf(rec.scores[x.subj],x.subj):'—')+'），绩点 '+x.gpa.toFixed(1)+'，班级平均 '+(cls.subjects[x.subj]!=null?cls.subjects[x.subj]:0).toFixed(1)).join('\n')+'\n'+
+'　优势科目：'+(strong.length?strong.join('、'):'暂无明显优势')+'\n'+
+'　薄弱科目：'+(weak.length?weak.join('、'):'与班级平均基本一致')+'\n'+
+'　不及格科目：'+(fail.length?fail.join('、'):'无')+'\n\n'+
+'四、教学建议\n'+
+'　1. '+(weak.length?'优先针对「'+weak.join('、')+'」安排专项练习与错题重做。':'保持现有学习节奏，适当增加综合性题目训练。')+'\n'+
+'　2. '+(fail.length?'尽快补齐「'+fail.join('、')+'」的基础知识，建议进行一对一学情沟通。':'各科目均达标，可考虑拔高训练。')+'\n'+
+'　3. '+(delta<0?'建议与家长沟通近期学习状态，排查学习方法或出勤问题。':'鼓励学生分享学习方法，带动班级整体氛围。')+'\n\n'+
+line+'\n本报告由成绩智能分析系统基于真实成绩数据自动生成，经人工审核后使用。';
+  document.getElementById('studentReport').textContent=txt;
+}
+function genClassReport(){
+  if(!requireData())return; const es=exams(), last=es[es.length-1], st=statsOf(last), first=statsOf(es[0]);
+  const subs=viewSubjects(), arr=subs.map(s=>({s,v:st.subjects[s]==null?null:st.subjects[s]})).filter(x=>x.v!=null).sort((a,b)=>a.v-b.v);
+  const alertN=students().filter(s=>{const t=studentTrend(s.id);return t.length>1&&t[t.length-1].avg-t[0].avg<-3;}).length;
+  const line='──────────────────────────────';
+  const txt=last+' · 班级成绩分析报告\n'+
+'生成时间：'+new Date().toLocaleString('zh-CN')+'　参考考试：'+es.length+' 次　制表：'+(state.settings.teacher||'教师')+'\n\n'+
+'一、整体概况\n'+
+'　参考人数：'+st.n+' 人　班级：'+(classes().join('、')||'未分班')+'　科目：'+subs.join('、')+'\n'+
+'　班级平均分：'+st.avg.toFixed(1)+' 分　及格率：'+st.pass.toFixed(1)+'%　优秀率：'+st.excellent.toFixed(1)+'%　平均绩点：'+st.gpa.toFixed(2)+'\n'+
+'　总分口径：每科总分 = 考试分×(100−该科平时分占比)% + 平时分×该科占比（各科占比可单独设置）\n'+
+'　较首次考试（'+first.exam+'）平均分'+(st.avg>=first.avg?'提升':'下降')+' '+Math.abs(st.avg-first.avg).toFixed(1)+' 分\n\n'+
+'二、学科表现\n'+
+arr.map(x=>'　'+x.s+'：班级平均 '+x.v.toFixed(1)+' 分'+(x.v<60?'（未达及格线，需重点干预）':x.v<70?'（偏弱）':'')).join('\n')+'\n\n'+
+'三、历次趋势\n'+
+es.map(e=>{const s=statsOf(e);return '　'+e+'：平均 '+s.avg.toFixed(1)+'，及格率 '+s.pass.toFixed(1)+'%，优秀率 '+s.excellent.toFixed(1)+'%，绩点 '+s.gpa.toFixed(2);}).join('\n')+'\n\n'+
+'四、重点关注\n'+
+'　累计退步超过 3 分的学生：'+alertN+' 人（详见「学情预警」）\n'+
+'　最薄弱学科：'+arr[0].s+'，建议调整教学时长与作业设计\n\n'+
+'五、改进建议\n'+
+'　1. 针对「'+arr[0].s+'」开展专题复习，建立错题共享库。\n'+
+'　2. 对退步学生实施分层辅导，每两周复盘一次成绩变化。\n'+
+'　3. 对优秀学生设置拓展任务，避免一刀切教学。\n\n'+
+line+'\n本报告由成绩智能分析系统基于真实成绩数据自动生成，经人工审核后使用。';
+  document.getElementById('classReport').textContent=txt;
+}
+async function polishReport(){
+  const s=state.settings;
+  if(!s.apiUrl||!s.apiKey){ toast('尚未配置 AI 润色。可在「我的身份与设置 → 高级选项」填写接口；不配置也能正常生成报告。'); return; }
+  toast('正在请求 AI 润色…');
+  const active=document.querySelector('.tabpane.active[id^="tab-"]');
+  const target=document.getElementById(active.id==='tab-student'?'studentReport':'classReport');
+  const prompt='你是一位资深班主任。请把下面的成绩分析报告润色得更专业、更具体，保留所有数字与结论，不要编造新数据：\n\n'+target.textContent;
+  try{
+    const res=await fetch(s.apiUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+s.apiKey},body:JSON.stringify({model:s.model||'deepseek-chat',messages:[{role:'user',content:prompt}],temperature:.4})});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const data=await res.json(); const text=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
+    if(!text) throw new Error('返回格式不支持');
+    target.textContent=text; toast('润色完成');
+  }catch(e){ toast('调用失败：'+e.message+'（本地报告仍可正常使用）'); }
+}
+function copyReport(){ const a=document.querySelector('.tabpane.active[id^="tab-"]'); const t=document.getElementById(a.id==='tab-student'?'studentReport':'classReport'); navigator.clipboard.writeText(t.textContent).then(()=>toast('已复制到剪贴板')).catch(()=>toast('复制失败，请手动选择')); }
+function downloadReport(){ const a=document.querySelector('.tabpane.active[id^="tab-"]'); const id=a.id==='tab-student'?'studentReport':'classReport'; const txt=document.getElementById(id).textContent; dl(new Blob([txt],{type:'text/plain;charset=utf-8'}),(id==='studentReport'?'学生个人报告':'班级分析报告')+'.txt'); }
+
+/* ============ 导入导出 ============ */
+function parseCSV(text){
+  text=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(l=>l.trim());
+  const rows=text.map(line=>{ const out=[];let cur='',q=false;
+    for(let i=0;i<line.length;i++){const c=line[i]; if(c==='"'){if(q&&line[i+1]==='"'){cur+='"';i++;}else q=!q;} else if(c===','&&!q){out.push(cur.trim());cur='';} else cur+=c;} out.push(cur.trim()); return out; });
+  if(rows.length<2) throw new Error('至少需要表头和一行数据');
+  return rows;
+}
+function importRows(rows){
+  const head=rows[0].map(h=>h.trim());
+  const iId=head.findIndex(h=>/学号|编号|id/i.test(h)), iName=head.findIndex(h=>/姓名|名字|name/i.test(h)), iExam=head.findIndex(h=>/考试|场次|exam/i.test(h));
+  if(iId<0||iName<0||iExam<0) throw new Error('缺少必填列：学号 / 姓名 / 考试名称');
+  const iCls=head.findIndex(h=>/班级|class/i.test(h));
+  const subCols=head.map((h,i)=>({h,i})).filter(x=>x.i!==iId&&x.i!==iName&&x.i!==iExam&&x.i!==iCls);
+  if(!subCols.length) throw new Error('未找到科目列');
+  let added=0, updated=0;
+  for(let r=1;r<rows.length;r++){
+    const row=rows[r]; const id=String(row[iId]||'').trim(),name=(row[iName]||'').trim(),exam=(row[iExam]||'').trim();
+    if(!id||!name||!exam)continue;
+    const cls=iCls>=0?(row[iCls]||'').trim():'';
+    const stu=studentById(id);
+    if(stu){ if(name&&stu.name!==name) stu.name=name; if(cls&&stu.cls!==cls) stu.cls=cls; }
+    else state.students.push({id:String(id),name,cls});
+    const scores={};
+    subCols.forEach(x=>{
+      const v=num(row[x.i]); if(v==null) return;
+      const isUsual=/平时/.test(x.h);
+      const subj=x.h.replace(/平时/g,'').replace(/[-\s（）()]/g,'').trim();
+      if(!subj) return;
+      if(!state.subjects.includes(subj)) { state.subjects.push(subj); state.weights[subj]=30; state.schemes[subj]={usualItems:[],examItems:[{name:'期末考试',pct:100}]}; }
+      if(!scores[subj]) scores[subj]={};
+      scores[subj][isUsual?'usual':'exam']=clamp(v,0,100);
+    });
+    if(!Object.keys(scores).length) continue;
+    const idx=state.records.findIndex(z=>String(z.id)===String(id)&&z.exam===exam);
+    if(idx>=0){ state.records[idx]={id:String(id),exam,scores};updated++; } else { state.records.push({id:String(id),exam,scores});added++; }
+  }
+  if(!added&&!updated) throw new Error('没有解析到有效成绩行');
+  saveState(); state.lastImport={time:new Date().toLocaleString('zh-CN'),added,updated,head:head.join(' | '),sample:rows.slice(1,4)};
+  renderAll(); toast(`导入成功：新增 ${added} 条，更新 ${updated} 条`);
+}
+function importPasted(){ const v=document.getElementById('pasteArea').value.trim(); if(!v){toast('请先粘贴数据');return;} try{importRows(parseCSV(v));document.getElementById('pasteArea').value='';}catch(e){toast('导入失败：'+e.message);} }
+document.getElementById('fileInput').onchange=e=>handleFile(e.target.files[0]);
+const dz=document.getElementById('dropzone');
+dz.ondragover=e=>{e.preventDefault();dz.style.background='#eef2ff';}; dz.ondragleave=()=>dz.style.background='';
+dz.ondrop=e=>{e.preventDefault();dz.style.background='';handleFile(e.dataTransfer.files[0]);};
+document.getElementById('imgInput').onchange=e=>handleImage(e.target.files[0]);
+function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=()=>rej(new Error('加载失败 '+src)); document.head.appendChild(s); }); }
+async function handleImage(file){
+  if(!file) return;
+  toast('正在识别图片（首次需下载中文识别模型约 10MB，请稍候）…');
+  try{
+    if(!window.Tesseract){ await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'); }
+    const worker = await Tesseract.createWorker('chi_sim');
+    const { data } = await worker.recognize(file);
+    await worker.terminate();
+    const text=(data.text||'').trim();
+    if(!text){ toast('未识别到文字，请手动粘贴'); return; }
+    document.getElementById('pasteArea').value=text;
+    toast('识别完成，已填入粘贴框。请核对并整理成「学号,姓名,班级,考试名称,科目…」格式后点「解析并导入」');
+  }catch(e){ toast('识别失败：'+e.message+'（可改用 CSV / Excel 上传）'); }
+  document.getElementById('imgInput').value='';
+}
+async function handleFile(file){ if(!file)return; const ext=file.name.split('.').pop().toLowerCase();
+  try{
+    if(ext==='csv'||ext==='txt'||ext===''){ importRows(parseCSV(await file.text())); }
+    else if(ext==='xlsx'||ext==='xls'){
+      toast('正在解析 Excel…');
+      if(!window.XLSX){ await loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'); }
+      const buf=await file.arrayBuffer(), wb=XLSX.read(buf,{type:'array'});
+      const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''}).filter(r=>r.some(c=>String(c).trim()));
+      importRows(rows.map(r=>r.map(c=>String(c).trim())));
+    } else toast('不支持的文件格式，请使用 CSV 或 Excel');
+  }catch(e){ toast('导入失败：'+e.message); }
+}
+function downloadTemplate(){
+  const csv='\uFEFF学号,姓名,班级,考试名称,C语言程序设计,高等数学,离散数学,大学英语,大学物理,人工智能,C语言程序设计平时,高等数学平时,离散数学平时,大学英语平时,大学物理平时,人工智能平时\n2024261001,张伟,物联261,期末考试,88,75,82,90,78,85,90,80,85,92,80,88\n2024261002,李娜,物联261,期末考试,92,88,95,90,86,93,95,86,96,91,90,94\n';
+  dl(new Blob([csv],{type:'text/csv;charset=utf-8'}),'成绩导入模板.csv'); toast('模板已下载');
+}
+function dl(blob,name){ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
+function exportCSV(){
+  if(!requireData())return; const subs=subjects();
+  const csv='\uFEFF'+['学号','姓名','班级','考试名称',...subs.flatMap(s=>[s,s+'平时'])].join(',')+'\n'+
+    state.records.map(r=>{ const s=studentById(r.id);
+      return [r.id, s?s.name:r.id, s?s.cls:'', r.exam, ...subs.flatMap(x=>{ const sc=r.scores&&r.scores[x]?r.scores[x]:null; return [examOf(sc,x)!=null?examOf(sc,x):'', usualOf(sc,x)!=null?usualOf(sc,x):'']; })].map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(',');
+    }).join('\n');
+  dl(new Blob([csv],{type:'text/csv;charset=utf-8'}),'全部成绩.csv');
+}
+function exportJSON(){ dl(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),'成绩系统备份.json'); }
+document.getElementById('restoreInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j.records||!j.students)throw new Error('格式不正确');state=j;saveState();renderAll();toast('恢复成功');}catch(err){toast('恢复失败：'+err.message);}e.target.value='';};
+function clearAll(){ if(!confirm('确定清空全部成绩数据吗？此操作不可撤销。'))return; state.records=[];state.students=[];state.lastImport=null;saveState();renderAll();toast('已清空'); }
+
+/* ============ 数据管理 ============ */
+function renderDataView(){
+  document.getElementById('recordCount').textContent=state.records.length;
+  document.getElementById('examList').innerHTML=exams().reverse().map(e=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)"><div><b>${esc(e)}</b> <span class="hint">· ${recordsOf(e).length} 条记录</span></div><button class="btn sm del" data-act="delExam" data-exam="${esc(e)}">删除本场</button></div>`).join('')||'<div class="empty">暂无数据</div>';
+}
+function delExam(e){ if(!confirm('删除「'+e+'」的全部成绩记录？'))return; state.records=state.records.filter(r=>r.exam!==e);saveState();renderAll();toast('已删除'); }
+
+/* ============ 设置弹窗（我的身份 + 大模型高级选项） ============ */
+function openSettings(){
+  const s=state.settings;
+  const subjOpts='<option value="">全部科目（班主任 / 辅导员）</option>'+state.subjects.map(x=>`<option value="${esc(x)}" ${s.subject===x?'selected':''}>${esc(x)}</option>`).join('');
+  document.getElementById('modalTitle').textContent='我的身份与设置';
+  document.getElementById('modalBody').innerHTML=`
+    <label>我的身份 / 只看科目</label>
+    <select id="setSubject">${subjOpts}</select>
+    <p class="hint">选择某一科后，数据概览、排名、查询、分析、报告都只显示这一科；选「全部科目」则显示所有科目。录入和科目管理不受影响。</p>
+    <label>教师 / 教研组名称</label><input id="setTeacher" value="${esc(s.teacher)}">
+    <label>绩点换算规则（100 分制 → 4.0，固定）</label>
+    <div class="gpa-table"><table><tbody>
+      <tr><td>90–100</td><td>4.0</td><td>78–81</td><td>3.0</td><td>64–67</td><td>1.5</td></tr>
+      <tr><td>85–89</td><td>3.7</td><td>75–77</td><td>2.7</td><td>60–63</td><td>1.0</td></tr>
+      <tr><td>82–84</td><td>3.3</td><td>72–74</td><td>2.3</td><td>&lt;60</td><td>0</td></tr>
+      <tr><td></td><td></td><td>68–71</td><td>2.0</td><td></td><td></td></tr>
+    </tbody></table></div>
+    <details class="adv"><summary>高级选项：AI 润色报告（可选，不用也能正常使用）</summary>
+      <p class="hint">「AI 润色」可把报告语言写得更像正式教学报告，需要你自行准备一个兼容 OpenAI 的接口。填不填都不影响成绩录入、排名、分析、报告这些核心功能。</p>
+      <label>接口地址（/chat/completions）</label><input id="setUrl" placeholder="https://api.example.com/v1/chat/completions" value="${esc(s.apiUrl)}">
+      <label>API Key</label><input id="setKey" type="password" placeholder="留空则只使用本地引擎" value="${esc(s.apiKey)}">
+      <label>模型名称</label><input id="setModel" value="${esc(s.model)}">
+    </details>`;
+  document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('modalOk').onclick=()=>{
+    state.settings.subject=document.getElementById('setSubject').value;
+    state.settings.teacher=document.getElementById('setTeacher').value.trim();
+    state.settings.apiUrl=document.getElementById('setUrl').value.trim();
+    state.settings.apiKey=document.getElementById('setKey').value.trim();
+    state.settings.model=document.getElementById('setModel').value.trim()||'deepseek-chat';
+    saveState();closeModal();updateLLMStatus();renderAll();toast('设置已保存');
+  };
+}
+function closeModal(){document.getElementById('modal').classList.add('hidden');}
+document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeModal();};
+function updateLLMStatus(){ const e=document.getElementById('llmStatus');const ok=!!(state.settings.apiUrl&&state.settings.apiKey);e.textContent=ok?'已配置 '+state.settings.model:'未配置（本地引擎）';e.style.color=ok?'#a5b4fc':''; }
+
+/* ============ 事件委托 ============ */
+document.addEventListener('change', e=>{
+  const t=e.target; if(!t.dataset) return;
+  if(t.dataset.act==='editScore'){
+    const {exam,id,subj,field}=t.dataset;
+    const rec=recordOf(id,exam); const v=num(t.value);
+    if(rec){ if(!rec.scores)rec.scores={}; if(!rec.scores[subj])rec.scores[subj]={}; rec.scores[subj][field]=v==null?null:clamp(v,0,100);
+      if(rec.scores[subj].exam==null&&rec.scores[subj].usual==null) delete rec.scores[subj];
+      saveState(); renderAll(); toast('已更新 '+studentName(id)+' · '+subj);
+    }
+  }
+  else if(t.dataset.act==='weightRange'){ const s=t.dataset.subj; const v=clamp(num(t.value)??30,0,100); state.weights[s]=Math.round(v); saveState(); renderAll(); toast(s+' 平时分占比已设为 '+Math.round(v)+'%'); }
+  else if(t.dataset.act==='itemName'){ const {subj,type,idx}=t.dataset; const sch=schemeOf(subj); const arr=(type==='usual'?sch.usualItems:sch.examItems)||[]; if(arr[idx]&&t.value.trim()){ arr[idx].name=t.value.trim(); state.schemes[subj]=sch; saveState(); toast('项目已改名'); } }
+  else if(t.dataset.act==='itemPct'){ const {subj,type,idx}=t.dataset; const sch=schemeOf(subj); const arr=(type==='usual'?sch.usualItems:sch.examItems)||[]; if(arr[idx]){ arr[idx].pct=clamp(num(t.value)??0,0,100); state.schemes[subj]=sch; saveState(); toast('项目占比已更新'); } }
+  else if(t.dataset.act==='editStuName'){ const s=studentById(t.dataset.id); if(s&&t.value.trim()){ s.name=t.value.trim(); saveState(); toast('姓名已更新'); } }
+  else if(t.dataset.act==='editStuCls'){ const s=studentById(t.dataset.id); if(s){ s.cls=t.value.trim(); saveState(); toast('班级已更新'); } }
+});
+document.addEventListener('click', e=>{
+  const t=e.target.closest('[data-act]'); if(!t) return;
+  const act=t.dataset.act;
+  if(act==='goto'){ const id=t.dataset.id; const sel=document.getElementById('stuSelect'); if(sel){ sel.value=String(id); } navTo('student'); renderStudent(); }
+  else if(act==='saveBatch'){ saveBatch(); }
+  else if(act==='delRecord'){ const {exam,id}=t.dataset; if(confirm('删除 '+studentName(id)+' 在「'+exam+'」的成绩？')){ state.records=state.records.filter(r=>!(String(r.id)===String(id)&&r.exam===exam)); saveState(); renderAll(); toast('已删除'); } }
+  else if(act==='delExam'){ delExam(t.dataset.exam); }
+  else if(act==='delStudent'){ delStudent(t.dataset.id); }
+  else if(act==='delSubj'){ delSubject(t.dataset.subj); }
+  else if(act==='addItem'){ openAddItem(t.dataset.subj, t.dataset.type); }
+  else if(act==='delItem'){
+    const {subj,type,idx}=t.dataset;
+    const sch=schemeOf(subj); const arr=type==='usual'?sch.usualItems:sch.examItems;
+    arr.splice(+idx,1); state.schemes[subj]=sch; saveState(); renderAll(); toast('已删除项目');
+  }
+});
+
+/* ============ 示例数据（大学课程） ============ */
+function loadDemo(){
+  if(hasData()&&!confirm('当前已有数据，加载示例数据会追加 4 次考试记录，确定继续？'))return;
+  const demo=[
+    {id:'2024261001',name:'张伟',cls:'物联261',base:[85,78,72,80,90,76],d:[0,4,2,7]},
+    {id:'2024261002',name:'李娜',cls:'物联261',base:[92,88,95,90,86,93],d:[0,2,3,1]},
+    {id:'2024261003',name:'王强',cls:'物联261',base:[65,72,58,68,70,62],d:[0,-4,-7,-9]},
+    {id:'2024261004',name:'刘洋',cls:'物联261',base:[82,76,88,79,84,80],d:[0,5,8,10]},
+    {id:'2024261005',name:'陈静',cls:'物联261',base:[74,80,76,72,78,75],d:[0,1,-2,3]},
+    {id:'2024261006',name:'杨帆',cls:'物联261',base:[88,92,85,90,87,89],d:[0,-1,-3,-2]},
+    {id:'2024262001',name:'赵敏',cls:'物联262',base:[58,66,62,60,64,55],d:[0,3,5,9]},
+    {id:'2024262002',name:'黄磊',cls:'物联262',base:[70,68,72,66,74,69],d:[0,-2,-5,-7]},
+    {id:'2024262003',name:'周婷',cls:'物联262',base:[85,90,82,88,84,86],d:[0,3,4,6]},
+    {id:'2024262004',name:'吴昊',cls:'物联262',base:[62,58,70,64,60,66],d:[0,4,7,11]},
+    {id:'2024262005',name:'徐蕾',cls:'物联262',base:[79,83,77,81,80,78],d:[0,-3,-1,2]},
+    {id:'2024262006',name:'孙浩',cls:'物联262',base:[55,62,58,60,56,53],d:[0,2,4,6]}
+  ];
+  const exams=['第一次月考','期中考试','第二次月考','期末考试'];
+  const subs=['C语言程序设计','高等数学','离散数学','大学英语','大学物理','人工智能'];
+  if(!state.subjects.length) state.subjects=subs;
+  demo.forEach(p=>{
+    if(!studentById(p.id)) state.students.push({id:p.id,name:p.name,cls:p.cls});
+    else { const s=studentById(p.id); s.name=p.name; s.cls=p.cls; }
+  });
+  exams.forEach((ex,ei)=>demo.forEach(p=>{
+    const scores={}; subs.forEach((s,si)=>{
+      const exam=clamp(Math.round(p.base[si]+p.d[ei]+((si+ei)%3-1)),28,100);
+      const usual=clamp(exam+(si%2?2:-2)+((ei%2)?1:-1),0,100);
+      scores[s]={examItems:{'期末考试':exam}, usual};
+    });
+    const idx=state.records.findIndex(r=>String(r.id)===String(p.id)&&r.exam===ex);
+    const rec={id:String(p.id),exam:ex,scores}; if(idx>=0)state.records[idx]=rec;else state.records.push(rec);
+  }));
+  saveState();renderAll();toast('示例数据已加载：12 名学生 × 4 次考试（含平时分）');
+}
+
+/* ============ 启动 ============ */
+loadState(); updateLLMStatus();
+if(hasData()){ renderAll(); } else renderEmpty();
+</script>
+</body>
+</html>
